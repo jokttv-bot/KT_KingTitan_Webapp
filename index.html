@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KT_KingTitan Clan Hub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & FontAwesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <style>
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: radial-gradient(circle at center, #16052b 0%, #05010e 100%);
+      overflow-x: hidden;
+    }
+    .orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+    /* จุดแสงเคลื่อนไหวพื้นหลัง (Particle Ambient Effects) */
+    .glowing-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .particle {
+      position: absolute;
+      background: radial-gradient(circle, rgba(168,85,247,0.3) 0%, rgba(168,85,247,0) 70%);
+      border-radius: 50%;
+      animation: floatAround 25s infinite linear;
+    }
+    @keyframes floatAround {
+      0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0.1; }
+      50% { opacity: 0.4; }
+      100% { transform: translateY(-10vh) translateX(100vw) scale(1.8); opacity: 0; }
+    }
+    
+    /* สไตล์แบบกระจกเงา iOS 26 (Super Liquid Glassmorphism) */
+    .cyber-glass {
+      background: rgba(26, 12, 53, 0.4);
+      backdrop-filter: blur(24px) saturate(220%);
+      -webkit-backdrop-filter: blur(24px) saturate(220%);
+      border: 1px solid rgba(192, 132, 252, 0.22);
+      box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cyber-glass:hover {
+      border-color: rgba(192, 132, 252, 0.4);
+      box-shadow: 0 16px 48px 0 rgba(168, 85, 247, 0.2);
+    }
+    
+    /* กรอบโปรไฟล์อนิเมชั่นปลดล็อกตามเลเวลและแต่งเองได้สไตล์ Discord */
+    .frame-lv1 { border: 2px solid #9ca3af; }
+    .frame-lv2 { border: 2.5px solid #cd7f32; box-shadow: 0 0 8px #cd7f32; }
+    .frame-lv3 { border: 3px solid #38bdf8; animation: pulseSilver 2s infinite; }
+    .frame-lv4 { border: 3px solid #fbbf24; animation: rotateGold 3s infinite linear; }
+    .frame-lv5 { border: 3.5px solid #c084fc; box-shadow: 0 0 14px #c084fc; }
+    .frame-lv6 { border: 4px solid #22d3ee; animation: sparkleDiamond 1.5s infinite alternate; }
+    .frame-lv7 { border: 4.5px solid #ef4444; animation: fireMaster 0.8s infinite alternate; }
+    .frame-lv8 { border: 5px solid #ec4899; animation: rainbowGM 4s infinite linear; }
+    .frame-lv9 { border: 5.5px solid #f97316; box-shadow: 0 0 25px #f97316; animation: pulse 1s infinite alternate; }
+    .frame-lv10 { border: 6px solid #e11d48; animation: rgbKing 5s infinite linear; box-shadow: 0 0 30px rgba(225, 29, 72, 0.8); }
+
+    @keyframes pulseSilver { 0%, 100% { box-shadow: 0 0 2px #38bdf8; } 50% { box-shadow: 0 0 12px #38bdf8; } }
+    @keyframes rotateGold { 0% { border-color: #fbbf24; } 50% { border-color: #f59e0b; } 100% { border-color: #fbbf24; } }
+    @keyframes sparkleDiamond { 0% { box-shadow: 0 0 5px #22d3ee, inset 0 0 2px #22d3ee; } 100% { box-shadow: 0 0 22px #22d3ee, inset 0 0 10px #22d3ee; } }
+    @keyframes fireMaster { 0% { box-shadow: 0 0 8px #ef4444; transform: scale(1); } 100% { box-shadow: 0 0 20px #ef4444; transform: scale(1.03); } }
+    @keyframes rainbowGM { 
+      0% { border-color: #f43f5e; } 20% { border-color: #3b82f6; } 40% { border-color: #10b981; } 
+      60% { border-color: #eab308; } 80% { border-color: #8b5cf6; } 100% { border-color: #f43f5e; } 
+    }
+    @keyframes rgbKing {
+      0% { border-color: #ff0000; box-shadow: 0 0 20px #ff0000; }
+      33% { border-color: #00ff00; box-shadow: 0 0 20px #00ff00; }
+      66% { border-color: #0000ff; box-shadow: 0 0 20px #0000ff; }
+      100% { border-color: #ff0000; box-shadow: 0 0 20px #ff0000; }
+    }
+    
+    /* เอฟเฟกต์สีชื่อและตัวอักษรระดับสูง */
+    .color-default { color: #f3e8ff; }
+    .color-green { color: #86efac; text-shadow: 0 0 5px rgba(134,239,172,0.5); }
+    .color-blue { color: #38bdf8; text-shadow: 0 0 8px rgba(56,189,248,0.6); }
+    .color-gold { color: #facc15; text-shadow: 0 0 12px rgba(250,204,21,0.7); font-weight: bold; }
+    .color-purple { color: #d8b4fe; text-shadow: 0 0 14px rgba(216,180,254,0.8); }
+    .color-cyan { color: #22d3ee; text-shadow: 0 0 16px rgba(34,211,238,0.8); animation: pulse 1s infinite alternate; }
+    .color-red { color: #f87171; text-shadow: 0 0 18px rgba(248,113,113,0.9); font-weight: 800; }
+    .color-rainbow {
+      background: linear-gradient(to right, #ff0077, #3b82f6, #10b981, #eab308, #ff0077);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 4s linear infinite;
+      font-weight: 900;
+    }
+    .color-rgb {
+      background: linear-gradient(to right, #ff0077, #ff9900, #33ff00, #00ffff, #7700ff, #ff0077);
+      background-size: 400% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 6s linear infinite;
+      font-weight: 950;
+      text-shadow: 0 0 10px rgba(168, 85, 247, 0.4);
+    }
+    @keyframes shine { to { background-position: 200% center; } }
+    
+    /* แบนเนอร์การ์ดโปรไฟล์สไตล์ต่างๆ */
+    .banner-glass { background: rgba(15, 7, 33, 0.6); }
+    .banner-cyber { background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%); border-bottom: 2px solid #a855f7; }
+    .banner-ice { background: linear-gradient(135deg, #06b6d4 0%, #0f172a 100%); border-bottom: 2px solid #22d3ee; }
+    .banner-fire { background: linear-gradient(135deg, #7f1d1d 0%, #180000 100%); border-bottom: 2px solid #ef4444; }
+    .banner-cosmic { background: linear-gradient(135deg, #ec4899 0%, #1e0b36 100%); border-bottom: 2px solid #ec4899; }
+    .banner-rgb-active { 
+      background: linear-gradient(45deg, #ff0077, #00ffff, #7700ff, #ff0077); 
+      background-size: 400% 400%; 
+      animation: gradientShift 10s ease infinite; 
+      border-bottom: 2px solid #ffffff;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50% }
+      50% { background-position: 100% 50% }
+      100% { background-position: 0% 50% }
+    }
+
+    /* ซ่อนสกรอลบาร์ */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-white min-h-screen flex flex-col selection:bg-purple-600 selection:text-white">
+
+  <!-- ผงแสงลอยหลังพื้นหลัง -->
+  <div class="glowing-bg" id="glowing-particles"></div>
+
+  <!-- แถบเมนูด้านบนสุด (Header Navigation) -->
+  <header class="sticky top-0 z-50 cyber-glass border-b border-purple-500/20 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="orbitron text-lg md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 tracking-wider">KT_KingTitan</span>
+    </div>
+    <!-- ระบบเมนูเปลี่ยนสลับหน้า -->
+    <nav class="hidden md:flex items-center space-x-1" id="nav-desktop">
+      <button onclick="switchTab('home')" class="px-3 py-1.5 rounded-lg text-sm transition font-medium hover:text-purple-400 tab-btn active-tab bg-purple-500/20 text-purple-300" id="btn-home">หน้าหลัก</button>
+      <button onclick="switchTab('rules')" class="px-3 py-1.5 rounded-lg text-sm transition font-medium hover:text-purple-400 tab-btn" id="btn-rules">กฎแคลน</button>
+      <button onclick="switchTab('apply')" class="px-3 py-1.5 rounded-lg text-sm transition font-medium hover:text-purple-400 tab-btn" id="btn-apply">สมัคร/เข้าแคลน</button>
+      <span class="auth-only hidden flex items-center space-x-1">
+        <button onclick="switchTab('dashboard')" class="px-3 py-1.5 rounded-lg text-sm transition font-medium hover:text-purple-400 tab-btn" id="btn-dashboard">ข้อมูลสมาชิก</button>
+        <button onclick="switchTab('feed')" class="px-3 py-1.5 rounded-lg text-sm transition font-medium hover:text-purple-400 tab-btn" id="btn-feed">ฟีดข่าวสาร</button>
+        <button onclick="switchTab('chat')" class="px-3 py-1.5 rounded-lg text-sm transition font-medium hover:text-purple-400 tab-btn" id="btn-chat">แชทแคลน</button>
+        <button onclick="switchTab('games')" class="px-3 py-1.5 rounded-lg text-sm transition font-medium hover:text-purple-400 tab-btn" id="btn-games">โซนเกมเก็บแต้ม</button>
+      </span>
+    </nav>
+    
+    <div class="flex items-center space-x-2">
+      <!-- แสดงเมื่อ Login สำเร็จ -->
+      <div id="user-pill" class="hidden flex items-center space-x-2 bg-purple-950/60 py-1 px-3 rounded-full border border-purple-500/30">
+        <div id="pill-avatar-container" class="w-6 h-6 rounded-full overflow-hidden">
+          <img id="pill-avatar" src="https://i.ibb.co/6RZvDpS2/file-00000000f560720b85cfae9bf2457176.png" class="w-full h-full object-cover">
+        </div>
+        <span id="pill-name" class="text-xs font-bold text-purple-200"></span>
+        <button onclick="logout()" class="text-red-400 hover:text-red-300 text-xs pl-2" title="ออกจากระบบ"><i class="fa-solid fa-sign-out-alt"></i></button>
+      </div>
+      <button onclick="toggleMobileMenu()" class="md:hidden text-purple-400 focus:outline-none text-2xl">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- เมนูด้านข้างมือถือ (Mobile Overlay Drawer) -->
+  <div id="mobile-menu" class="fixed inset-0 z-40 bg-black/95 backdrop-blur-lg hidden flex-col justify-center items-center space-y-6 text-xl">
+    <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 text-purple-400 text-3xl"><i class="fa-solid fa-xmark"></i></button>
+    <button onclick="switchTab('home'); toggleMobileMenu()" class="hover:text-purple-400">หน้าหลัก</button>
+    <button onclick="switchTab('rules'); toggleMobileMenu()" class="hover:text-purple-400">กฎแคลน</button>
+    <button onclick="switchTab('apply'); toggleMobileMenu()" class="hover:text-purple-400">สมัคร/เข้าแคลน</button>
+    <span class="auth-only hidden flex flex-col space-y-6 items-center">
+      <button onclick="switchTab('dashboard'); toggleMobileMenu()" class="hover:text-purple-400">ข้อมูลสมาชิก</button>
+      <button onclick="switchTab('feed'); toggleMobileMenu()" class="hover:text-purple-400">ฟีดข่าวสาร</button>
+      <button onclick="switchTab('chat'); toggleMobileMenu()" class="hover:text-purple-400">แชทแคลน</button>
+      <button onclick="switchTab('games'); toggleMobileMenu()" class="hover:text-purple-400">โซนเกมเก็บแต้ม</button>
+    </span>
+  </div>
+
+  <!-- โครงสร้างเนื้อหาหลัก (Main Content Body) -->
+  <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6">
+    
+    <!-- 1. หน้าหลัก (Home Tab) -->
+    <section id="tab-home" class="tab-content block space-y-8 animate-fadeIn">
+      <!-- ภาพปกแคลนขนาดใหญ่ -->
+      <div class="relative rounded-2xl overflow-hidden shadow-2xl border border-purple-500/30">
+        <img src="https://cdn.phototourl.com/free/2026-05-23-742351ea-0c54-46d8-81eb-04c4cb5d6557.png" alt="Clan Banner" class="w-full h-48 md:h-80 object-cover" onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80'">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0d021a] via-transparent to-transparent"></div>
+        <div class="absolute bottom-4 left-4 md:bottom-8 md:left-8">
+          <h1 class="orbitron text-2xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-400 tracking-wider">KT_KINGTITAN</h1>
+          <p class="text-sm md:text-lg text-purple-300 mt-1 md:mt-2">สมาคมเพื่อความเป็นหนึ่ง มุ่งมั่น พัฒนา สามัคคี</p>
+        </div>
+      </div>
+
+      <!-- ข้อมูลหัวแคลน (Leader Profile Showcase) -->
+      <div class="cyber-glass rounded-2xl p-6 md:p-8 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-purple-600/10 rounded-full blur-2xl"></div>
+        <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
+          
+          <!-- ภาพแกลเลอรีหัวแคลน (คลิกเพื่อดูรูปใหญ่ได้) -->
+          <div class="relative cursor-pointer group" onclick="viewLargeImage('https://cdn.phototourl.com/free/2026-05-23-3eca47fa-9498-4f66-ab78-fbd10c472cb6.jpg')">
+            <div class="w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden frame-lv10 p-1 bg-[#1e0933]">
+              <img src="https://i.ibb.co/6RZvDpS2/file-00000000f560720b85cfae9bf2457176.png" class="w-full h-full object-cover rounded-full" alt="Leader Mini">
+            </div>
+            <div class="absolute -bottom-2 -right-2 bg-gradient-to-r from-red-500 to-pink-500 rounded-full px-2 py-0.5 text-[10px] uppercase font-bold text-white border border-red-500 shadow-lg animate-bounce">Leader</div>
+            <div class="absolute inset-0 flex items-center justify-center bg-black/60 rounded-full opacity-0 group-hover:opacity-100 transition duration-300">
+              <span class="text-xs text-purple-300"><i class="fa-solid fa-eye"></i> ขยายรูป</span>
+            </div>
+          </div>
+          
+          <!-- รายละเอียดข้อมูลหัวแคลน -->
+          <div class="flex-grow text-center md:text-left space-y-4">
+            <div>
+              <h2 class="text-2xl md:text-3xl font-extrabold flex items-center justify-center md:justify-start gap-2 text-rgb orbitron">
+                KT¹_Egoist™ <span class="text-sm text-yellow-400">👑 [KING TITAN]</span>
+              </h2>
+              <p class="text-purple-400 text-sm mt-1">ผู้สถาปนาและหัวหน้าแคลน KT_KingTitan</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-md bg-purple-950/40 p-4 rounded-xl border border-purple-500/20 text-sm">
+              <div><span class="text-purple-400">ชื่อเล่น:</span> โจ้ (Jo)</div>
+              <div><span class="text-purple-400">UID ในเกม:</span> 33580840</div>
+              <div class="md:col-span-2 text-purple-300 italic">"ความพ่ายแพ้คือบทเรียน แต่ชัยชนะคือเป้าหมายสูงสุด"</div>
+            </div>
+
+            <!-- ช่องทางการติดต่อหัวแคลน -->
+            <div class="space-y-2">
+              <span class="text-xs text-purple-400 block uppercase tracking-wider font-semibold">ช่องทางการติดต่อหัวแคลนโดยตรง:</span>
+              <div class="flex justify-center md:justify-start gap-4">
+                <a href="https://www.facebook.com/share/1HKttkRqGR/" target="_blank" class="transform hover:scale-110 transition duration-300 relative group">
+                  <div class="w-12 h-12 rounded-xl bg-blue-600/30 border border-blue-500/50 flex items-center justify-center text-blue-400 text-2xl shadow-lg shadow-blue-500/20">
+                    <i class="fa-brands fa-facebook-f"></i>
+                  </div>
+                </a>
+                <a href="https://www.instagram.com/kt_kiattisak_?igsh=YzA5Z3lsNW90c2ho" target="_blank" class="transform hover:scale-110 transition duration-300 relative group">
+                  <div class="w-12 h-12 rounded-xl bg-pink-600/30 border border-pink-500/50 flex items-center justify-center text-pink-400 text-2xl shadow-lg shadow-pink-500/20">
+                    <i class="fa-brands fa-instagram"></i>
+                  </div>
+                </a>
+                <a href="https://www.tiktok.com/@kt_kiattisak_?_r=1&_t=ZS-95nVtr0Fq0O" target="_blank" class="transform hover:scale-110 transition duration-300 relative group">
+                  <div class="w-12 h-12 rounded-xl bg-slate-900/50 border border-slate-500/50 flex items-center justify-center text-white text-2xl shadow-lg shadow-slate-500/20">
+                    <i class="fa-brands fa-tiktok"></i>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. หน้ากฎกติกา (Rules Tab) -->
+    <section id="tab-rules" class="tab-content hidden space-y-6">
+      <div class="text-center max-w-xl mx-auto">
+        <h2 class="orbitron text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">CLAN RULES & REGULATION</h2>
+        <p class="text-purple-300 text-sm mt-1">กฎเหล็กเพื่อความสงบสุขและความก้าวหน้าของแคลน KT_KingTitan</p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
+        <div class="cyber-glass rounded-xl p-4 flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">1</div>
+          <p class="text-purple-200 text-sm pt-1">เคารพสมาชิกทุกคน ห้าม Toxic หรือดูถูกกัน</p>
+        </div>
+        <div class="cyber-glass rounded-xl p-4 flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">2</div>
+          <p class="text-purple-200 text-sm pt-1">ออนไลน์แล้วช่วยกันเล่นเป็นทีม ไม่ทิ้งทีมกลางเกม</p>
+        </div>
+        <div class="cyber-glass rounded-xl p-4 flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">3</div>
+          <p class="text-purple-200 text-sm pt-1">ห้ามใช้โปรแกรมโกง หรือบัคทุกชนิด</p>
+        </div>
+        <div class="cyber-glass rounded-xl p-4 flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">4</div>
+          <p class="text-purple-200 text-sm pt-1">เข้าร่วมกิจกรรมแคลนตามเวลาที่กำหนด</p>
+        </div>
+        <div class="cyber-glass rounded-xl p-4 flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">5</div>
+          <p class="text-purple-200 text-sm pt-1">ห้ามสร้างดราม่าในแคลนหรือกับแคลนอื่น</p>
+        </div>
+        <div class="cyber-glass rounded-xl p-4 flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">6</div>
+          <p class="text-purple-200 text-sm pt-1">ใช้ชื่อและรูปโปรไฟล์ให้เหมาะสมกับแคลน</p>
+        </div>
+        <div class="cyber-glass rounded-xl p-4 flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">7</div>
+          <p class="text-purple-200 text-sm pt-1">สมาชิกใหม่ต้องผ่านการทดสอบหรือแนะนำตัวก่อนเข้า</p>
+        </div>
+        <div class="cyber-glass rounded-xl p-4 flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">8</div>
+          <p class="text-purple-200 text-sm pt-1">หากจะออกจากแคลนให้แจ้งหัวหน้าหรือรองก่อน</p>
+        </div>
+        <div class="cyber-glass rounded-xl p-4 flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">9</div>
+          <p class="text-purple-200 text-sm pt-1">ห้ามแอบอ้างชื่อแคลนไปสร้างความเสียหาย</p>
+        </div>
+        <div class="cyber-glass rounded-xl p-4 flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">10</div>
+          <p class="text-purple-200 text-sm pt-1">รักษาชื่อเสียงและภาพลักษณ์ของแคลนเสมอ</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. หน้าลงทะเบียนและเข้าสู่ระบบ (Apply / Auth Tab) -->
+    <section id="tab-apply" class="tab-content hidden max-w-4xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <!-- ฝั่งแบบฟอร์มลงทะเบียน (Register Form) -->
+        <div class="cyber-glass rounded-2xl p-6 relative">
+          <div class="absolute -top-3 left-6 bg-purple-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">สมัครสมาชิกใหม่</div>
+          <form id="register-form" onsubmit="submitRegister(event)" class="space-y-4 pt-4">
+            <div>
+              <label class="block text-xs font-bold text-purple-300 mb-1">ชื่อเล่น (Nickname)</label>
+              <input type="text" id="reg-nickname" required class="w-full bg-purple-950/60 border border-purple-500/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-purple-300 mb-1">ชื่อตัวละครในเกม (In-Game Name)</label>
+              <input type="text" id="reg-ign" required class="w-full bg-purple-950/60 border border-purple-500/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-purple-300 mb-1">UID ในเกม</label>
+              <input type="text" id="reg-uid" required class="w-full bg-purple-950/60 border border-purple-500/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500" placeholder="ระบุ UID ตัวเลขให้ถูกต้อง">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-purple-300 mb-1">สร้างรหัสผ่านของท่าน (ใช้ยืนยันตน)</label>
+              <input type="password" id="reg-password" required class="w-full bg-purple-950/60 border border-purple-500/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500" placeholder="1 รหัสสำหรับ 1 UID เท่านั้น">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-purple-300 mb-1">อายุ (Age)</label>
+              <input type="number" id="reg-age" required class="w-full bg-purple-950/60 border border-purple-500/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500">
+            </div>
+            <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-lg font-bold text-sm transition tracking-wider shadow-lg shadow-purple-500/20">ลงทะเบียนส่งใบสมัคร</button>
+          </form>
+        </div>
+
+        <!-- ฝั่งเข้าสู่ระบบ (Login Form) -->
+        <div class="cyber-glass rounded-2xl p-6 relative flex flex-col justify-between">
+          <div>
+            <div class="absolute -top-3 left-6 bg-pink-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">เข้าสู่ระบบลูกแคลน</div>
+            <form id="login-form" onsubmit="submitLogin(event)" class="space-y-4 pt-4">
+              <div>
+                <label class="block text-xs font-bold text-purple-300 mb-1">UID ในเกม</label>
+                <input type="text" id="login-uid" required class="w-full bg-purple-950/60 border border-purple-500/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-500" placeholder="ใส่ UID หรือบัญชีผู้ดูแล">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-purple-300 mb-1">รหัสผ่านที่ตั้งค่าไว้</label>
+                <input type="password" id="login-password" required class="w-full bg-purple-950/60 border border-purple-500/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-500">
+              </div>
+              <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white rounded-lg font-bold text-sm transition tracking-wider shadow-lg shadow-pink-500/20">LOG-IN เข้าใช้งาน</button>
+            </form>
+          </div>
+          
+          <div class="mt-6 p-4 rounded-xl bg-purple-950/35 border border-purple-500/20">
+            <h4 class="text-xs font-bold text-purple-300 mb-1"><i class="fa-solid fa-circle-exclamation"></i> รายละเอียดเพื่อความปลอดภัย</h4>
+            <p class="text-[11px] text-purple-400 leading-relaxed">รหัสผ่านที่ท่านกำหนดจะผูกมัดเข้ากับ UID นี้อย่างเหนียวแน่นเพื่อป้องกันแอบอ้าง หากต้องการเปลี่ยนรหัสผ่านบอกหัวแคลนเท่านั้น!</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. หน้าแดชบอร์ดข้อมูลแคลน (Dashboard Tab) -->
+    <section id="tab-dashboard" class="tab-content hidden space-y-6">
+      
+      <!-- การ์ดพรีวิวโปรไฟล์จริงแบบ Realtime สไตล์การ์ด iOS 26 Glass Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- ฝั่งซ้าย: การ์ดโปรไฟล์พรีวิวสดแบบ Interactive -->
+        <div class="lg:col-span-1 flex flex-col items-center">
+          <span class="text-xs font-bold text-purple-300 block mb-2 self-start"><i class="fa-solid fa-id-card"></i> การ์ดโปรไฟล์ของคุณ (Live Preview)</span>
+          <div id="live-card-preview" class="w-full rounded-2xl overflow-hidden cyber-glass border border-purple-500/30 relative">
+            
+            <!-- แบนเนอร์หัวการ์ดโปรไฟล์ -->
+            <div id="live-card-banner" class="h-28 w-full banner-glass transition-all duration-300"></div>
+            
+            <div class="px-6 pb-6 relative -mt-10 flex flex-col items-center text-center">
+              <!-- รูปภาพโปรไฟล์และกรอบ -->
+              <div class="relative mb-2">
+                <div id="live-card-frame" class="w-24 h-24 rounded-full overflow-hidden p-1.5 bg-[#1e0933] frame-lv1 transition-all duration-300">
+                  <img id="live-card-avatar" src="https://i.ibb.co/6RZvDpS2/file-00000000f560720b85cfae9bf2457176.png" class="w-full h-full object-cover rounded-full">
+                </div>
+                <div id="live-card-level-tag" class="absolute -bottom-1 -right-1 bg-black/80 px-2 py-0.5 rounded text-[10px] orbitron font-bold text-yellow-400">Lv.1</div>
+              </div>
+
+              <!-- ชื่อเล่นและฉายายศสะท้อนแสง -->
+              <h4 id="live-card-name" class="font-extrabold text-lg orbitron tracking-wide text-white">IGN_NAME</h4>
+              <div id="live-card-title-badge" class="mt-1 bg-purple-950/80 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold text-purple-300">[ Title ]</div>
+              
+              <!-- ข้อมูลตัวเลข -->
+              <div class="flex gap-4 mt-3 text-xs text-purple-300">
+                <span>Nickname: <strong id="live-card-nickname" class="text-white">-</strong></span>
+                <span>UID: <strong id="live-card-uid" class="text-white">-</strong></span>
+              </div>
+
+              <p id="live-card-bio" class="text-xs text-purple-200 bg-purple-950/40 p-3 rounded-lg border border-purple-500/10 my-4 leading-relaxed w-full min-h-[50px] break-words">
+                "ยังไม่มีคำอธิบายประวัติตัวตน..."
+              </p>
+
+              <!-- ลิงก์ติดต่อส่วนตัว -->
+              <div class="flex gap-2 w-full text-xs">
+                <a id="live-card-fb" href="#" target="_blank" class="flex-1 py-1 text-center bg-blue-600/30 border border-blue-500/50 rounded-lg text-blue-300 hover:bg-blue-600/50 transition"><i class="fa-brands fa-facebook"></i> FB</a>
+                <a id="live-card-ig" href="#" target="_blank" class="flex-1 py-1 text-center bg-pink-600/30 border border-pink-500/50 rounded-lg text-pink-300 hover:bg-pink-600/50 transition"><i class="fa-brands fa-instagram"></i> IG</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ฝั่งขวา: Titan Customization Center (แผงเมนูปรับแต่ง) -->
+        <div class="lg:col-span-2 cyber-glass rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-purple-300"><i class="fa-solid fa-wand-magic-sparkles"></i> แผงควบคุมระบบตกแต่งของคุณ</h3>
+            
+            <!-- แท็บย่อยเพื่อความเรียบร้อยสไตล์ iOS 26 -->
+            <div class="flex border-b border-purple-500/20 mb-6 gap-2">
+              <button onclick="switchCustomTab('bio')" id="cust-tab-bio" class="px-4 py-2 font-bold text-xs rounded-t-lg bg-purple-500/20 text-purple-200">1. ประวัติส่วนตัว</button>
+              <button onclick="switchCustomTab('frames')" id="cust-tab-frames" class="px-4 py-2 font-bold text-xs rounded-t-lg hover:bg-purple-500/10 text-purple-400">2. กรอบรูป</button>
+              <button onclick="switchCustomTab('banners')" id="cust-tab-banners" class="px-4 py-2 font-bold text-xs rounded-t-lg hover:bg-purple-500/10 text-purple-400">3. แบนเนอร์การ์ด</button>
+              <button onclick="switchCustomTab('styles')" id="cust-tab-styles" class="px-4 py-2 font-bold text-xs rounded-t-lg hover:bg-purple-500/10 text-purple-400">4. สีชื่อ & ฉายา</button>
+            </div>
+
+            <!-- หมวดที่ 1: ประวัติส่วนตัว (Biography / Socials) -->
+            <div id="cust-panel-bio" class="cust-panel space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex flex-col items-center justify-center bg-purple-950/20 p-4 rounded-xl border border-purple-500/10">
+                  <span class="text-xs text-purple-400 block mb-2">อัปโหลดภาพแทนตัว (Avatar)</span>
+                  <button onclick="triggerAvatarUpload()" class="px-4 py-2 bg-purple-900/60 hover:bg-purple-800 text-xs rounded-lg font-bold border border-purple-500/30"><i class="fa-solid fa-camera"></i> เลือกภาพจากในคลัง</button>
+                  <input type="file" id="avatar-input" class="hidden" accept="image/*" onchange="previewAvatar(event)">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-purple-300 mb-1">คำแนะนำตัวเอง (Bio)</label>
+                  <textarea id="my-bio" rows="3" oninput="updateLiveCard()" class="w-full bg-purple-950/60 border border-purple-500/30 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-purple-500" placeholder="คำอธิบายสไตล์ของคุณ..."></textarea>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-purple-300 mb-1">ลิงก์เฟสบุ๊กส่วนตัว (Facebook Link)</label>
+                  <input type="url" id="my-facebook" oninput="updateLiveCard()" class="w-full bg-purple-950/60 border border-purple-500/30 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-purple-500" placeholder="https://www.facebook.com/...">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-purple-300 mb-1">ลิงก์อินสตาแกรมส่วนตัว (Instagram Link)</label>
+                  <input type="url" id="my-instagram" oninput="updateLiveCard()" class="w-full bg-purple-950/60 border border-purple-500/30 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-purple-500" placeholder="https://www.instagram.com/...">
+                </div>
+              </div>
+            </div>
+
+            <!-- หมวดที่ 2: กรอบรูปสไตล์ Discord (ปลดล็อกตามเลเวล) -->
+            <div id="cust-panel-frames" class="cust-panel hidden space-y-3">
+              <span class="text-xs font-bold text-purple-300 block"><i class="fa-solid fa-border-none"></i> เลือกกรอบรูปที่ปลดล็อกแล้วประจำเลเวล:</span>
+              <div class="grid grid-cols-5 md:grid-cols-10 gap-3" id="frame-selector-grid">
+                <!-- เจนเนอเรตอัตโนมัติจากสคริปต์ JS -->
+              </div>
+              <p class="text-[11px] text-purple-400">*หากต้องการกรอบที่หรูหราขึ้น โปรดเล่นเกมอาร์เคดเพื่อสะสม EXP ยกระดับเลเวล</p>
+            </div>
+
+            <!-- หมวดที่ 3: แบนเนอร์การ์ดโปรไฟล์ (ปลดล็อกตามเลเวล) -->
+            <div id="cust-panel-banners" class="cust-panel hidden space-y-3">
+              <span class="text-xs font-bold text-purple-300 block"><i class="fa-solid fa-image"></i> เลือกแบนเนอร์พื้นหลังการ์ดโปรไฟล์:</span>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="banner-selector-grid">
+                <!-- เจนเนอเรตอัตโนมัติจากสคริปต์ JS -->
+              </div>
+            </div>
+
+            <!-- หมวดที่ 4: ฉายา & สีชื่อเรืองแสง (ปลดล็อกตามเลเวล) -->
+            <div id="cust-panel-styles" class="cust-panel hidden space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-purple-300 mb-2"><i class="fa-solid fa-tag"></i> เลือกป้ายฉายาตัวละคร (Title):</label>
+                  <select id="my-title-select" onchange="selectProfileTitle(this.value)" class="w-full bg-purple-950/80 border border-purple-500/30 rounded-lg px-3 py-2 text-xs text-purple-200 focus:outline-none">
+                    <!-- แสดงรายการฉายาที่พร้อมปลดล็อก -->
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-purple-300 mb-2"><i class="fa-solid fa-fill-drip"></i> เลือกสีชื่อและออร่า (Name Color & Aura):</label>
+                  <select id="my-color-select" onchange="selectProfileColor(this.value)" class="w-full bg-purple-950/80 border border-purple-500/30 rounded-lg px-3 py-2 text-xs text-purple-200 focus:outline-none">
+                    <!-- แสดงสีชื่่อเรืองแสงตามระดับ -->
+                  </select>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ปุ่มบันทึกการปรับแต่งทั้งหมด -->
+          <div class="flex justify-end pt-6 border-t border-purple-500/10 mt-6">
+            <button onclick="saveMyProfile()" class="px-6 py-2.5 bg-gradient-to-r from-purple-600 via-pink-600 to-indigo-600 hover:from-purple-500 hover:via-pink-500 hover:to-indigo-500 rounded-xl font-bold text-sm transition shadow-lg shadow-purple-500/30 flex items-center gap-2">
+              <i class="fa-solid fa-cloud-arrow-up"></i> บันทึกสไตล์โปรไฟล์ทั้งหมด
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ตารางรายชื่อสมาชิกแคลนทั้งหมด และ แผงผู้ควบคุม (Admin/Advisor Section) -->
+      <div class="space-y-4 mt-8">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xl font-bold flex items-center gap-2"><i class="fa-solid fa-users text-purple-400"></i> ทำเนียบสมาชิกแคลน</h3>
+          <span class="text-xs bg-purple-950/60 border border-purple-500/40 px-3 py-1 rounded-full text-purple-300" id="member-count">สมาชิก: 0 คน</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="member-cards-container">
+          <!-- การ์ดรายชื่อสมาชิกถูกสร้างขึ้นจาก JavaScript -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 5. หน้าฟีดข่าวสารกลุ่ม (Social Feed Tab) -->
+    <section id="tab-feed" class="tab-content hidden max-w-2xl mx-auto space-y-6">
+      
+      <!-- พื้นที่สร้างโพสต์ (Create Post Box) -->
+      <div class="cyber-glass rounded-2xl p-4">
+        <div class="flex gap-3">
+          <div class="w-10 h-10 rounded-full overflow-hidden bg-purple-950">
+            <img id="feed-creator-avatar" src="https://i.ibb.co/6RZvDpS2/file-00000000f560720b85cfae9bf2457176.png" class="w-full h-full object-cover">
+          </div>
+          <div class="flex-grow space-y-2">
+            <textarea id="post-text" rows="2" class="w-full bg-purple-950/40 border border-purple-500/20 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-purple-500" placeholder="วันนี้มีอะไรมาแบ่งปันเพื่อนแคลนดีบ้าง?"></textarea>
+            
+            <!-- การอัปเดตรูปแนบโพสต์ -->
+            <div id="post-image-preview-container" class="hidden relative rounded-xl overflow-hidden max-h-48">
+              <img id="post-image-preview" src="" class="w-full object-cover">
+              <button onclick="clearPostImage()" class="absolute top-2 right-2 bg-black/70 w-7 h-7 rounded-full flex items-center justify-center text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <button onclick="triggerPostImageUpload()" class="text-purple-400 hover:text-purple-300 text-xs flex items-center gap-1 bg-purple-950/60 border border-purple-500/30 px-3 py-1.5 rounded-lg">
+                  <i class="fa-solid fa-image"></i> แนบรูปถ่าย
+                </button>
+                <input type="file" id="post-image-input" class="hidden" accept="image/*" onchange="previewPostImage(event)">
+                
+                <!-- สิทธิ์การประกาศข่าวสารแอดมิน -->
+                <label id="announcement-checkbox-container" class="hidden flex items-center gap-1.5 text-xs text-yellow-400 cursor-pointer">
+                  <input type="checkbox" id="post-is-announcement" class="accent-purple-500">
+                  <i class="fa-solid fa-bullhorn"></i> โพสต์ข่าวสัญคัญหัวแคลน
+                </label>
+              </div>
+              <button onclick="submitNewPost()" class="px-4 py-1.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 font-bold rounded-lg text-xs transition">โพสต์ฟีด</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- สลับดู สองหัวข้อ -->
+      <div class="flex border-b border-purple-500/20">
+        <button onclick="filterFeed('all')" id="feed-tab-all" class="flex-1 py-2 font-bold text-sm text-center border-b-2 border-purple-500 text-purple-300">โพสต์ทั่วไปในกลุ่ม</button>
+        <button onclick="filterFeed('announcement')" id="feed-tab-ann" class="flex-1 py-2 font-bold text-sm text-center border-b-2 border-transparent text-purple-500 hover:text-purple-300">ประกาศสำคัญ (หัวแคลน)</button>
+      </div>
+
+      <!-- พื้นที่แสดงโพสต์ข่าวสาร -->
+      <div id="posts-feed-container" class="space-y-4">
+        <!-- โพสต์ต่างๆจะปรากฏที่นี่ด้วย JS -->
+      </div>
+
+    </section>
+
+    <!-- 6. ระบบแชทแคลน (Interactive Chat System) -->
+    <section id="tab-chat" class="tab-content hidden max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
+      
+      <!-- ข้อมูลห้องแชทแถบซ้าย -->
+      <div class="cyber-glass rounded-2xl p-4 flex flex-col space-y-4 h-[450px]">
+        <h4 class="font-bold text-lg border-b border-purple-500/20 pb-2 flex items-center gap-2"><i class="fa-solid fa-comments text-purple-400"></i> หมวดหมู่ห้องสนทนา</h4>
+        <div class="flex-grow space-y-2 overflow-y-auto no-scrollbar" id="chat-channels-list">
+          <button onclick="switchChatChannel('Group', null)" id="chan-group" class="w-full text-left p-3 rounded-xl transition bg-purple-500/20 text-purple-300 border border-purple-500/50 flex items-center justify-between">
+            <span class="flex items-center gap-2 font-bold"><i class="fa-solid fa-earth-americas"></i> แชทกลุมหลักแคลน</span>
+            <span class="w-2 h-2 rounded-full bg-green-500"></span>
+          </button>
+          
+          <div class="text-[10px] text-purple-400 font-bold uppercase tracking-widest pt-2">แชทส่วนตัวกับฝ่ายที่ปรึกษา</div>
+          <div id="private-chats-container" class="space-y-1">
+            <!-- รายชื่อแชทส่วนตัวจะแสดงเฉพาะผู้รับที่มีสิทธิ์ผ่าน JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- พื้นที่การส่งและอ่านข้อความแชท -->
+      <div class="cyber-glass rounded-2xl p-4 flex flex-col justify-between h-[450px] md:col-span-2">
+        <!-- ด้านหัวห้องแชทปัจจุบัน -->
+        <div class="border-b border-purple-500/20 pb-2 flex items-center justify-between">
+          <div>
+            <h4 class="font-bold text-sm" id="chat-target-title">แชทกลุมหลักแคลน</h4>
+            <p class="text-[10px] text-purple-400">ระบบคัดกรองคำหยาบแบบไดนามิกทำงานอยู่</p>
+          </div>
+          <button onclick="refreshChatData()" class="text-purple-400 hover:text-purple-300 text-xs"><i class="fa-solid fa-rotate"></i> รีเฟรชแชท</button>
+        </div>
+
+        <!-- กล่องเก็บข้อความแชท -->
+        <div id="chat-messages-container" class="flex-grow my-3 overflow-y-auto space-y-3 p-1 no-scrollbar">
+          <!-- ข้อความจำลองและข้อมูลจริงจะถูกวาดที่นี่ -->
+        </div>
+
+        <!-- กล่องสำหรับพิมพ์ข้อความส่งแชท -->
+        <div class="flex gap-2 items-center pt-2 border-t border-purple-500/20">
+          <input type="text" id="chat-input" onkeydown="handleChatEnter(event)" class="flex-grow bg-purple-950/60 border border-purple-500/30 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-purple-500" placeholder="พิมพ์ข้อความที่นี่...">
+          <button onclick="sendNewChatMessage()" class="w-10 h-10 rounded-xl bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center transition shadow-md shadow-purple-500/20"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 7. โซนเกมเก็บแต้มอัปเลเวล (Games Arena Tab) -->
+    <section id="tab-games" class="tab-content hidden max-w-4xl mx-auto space-y-6">
+      
+      <!-- ข้อมูลการเก็บอันดับและระบบอัปเกรดเลเวล -->
+      <div class="cyber-glass rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <div class="text-center md:text-left space-y-2">
+          <h3 class="orbitron text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500">TITAN REWARD SYSTEM</h3>
+          <p class="text-xs text-purple-300 leading-relaxed">เล่นเกมทำคะแนนและ EXP สะสมเพื่ออัปเกรดเลเวลแคลนโปรไฟล์ของคุณ ตันที่เวล 10 โดยอันดับคะแนนรายวัน 1-5 และ 6-20 จะเพิ่มเลเวลได้เร็วตามลำดับ!</p>
+        </div>
+        
+        <!-- พรีวิวกราฟเวลของฉัน -->
+        <div class="p-4 rounded-xl bg-purple-950/60 border border-purple-500/30 flex items-center justify-around">
+          <div class="text-center">
+            <span class="text-[10px] text-purple-400 block uppercase font-bold">เลเวลแคลนปัจจุบัน</span>
+            <div id="player-profile-badge" class="orbitron text-3xl font-extrabold text-white mt-1">Lv.1</div>
+            <span id="player-profile-title" class="text-xs text-purple-300 bg-purple-500/20 px-2.5 py-0.5 rounded-full mt-1.5 inline-block">[ Rookie ]</span>
+          </div>
+          <div class="h-12 w-[1px] bg-purple-500/20"></div>
+          <div class="text-center">
+            <span class="text-[10px] text-purple-400 block uppercase font-bold">คะแนน EXP ของฉัน</span>
+            <span id="player-profile-exp-text" class="orbitron text-lg font-bold text-pink-400 block mt-1">0 / 10,000</span>
+            <div class="w-24 bg-purple-950 rounded-full h-1.5 mt-1 overflow-hidden border border-purple-500/20">
+              <div id="player-profile-exp-bar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-full w-[10%]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- แสดงตารางจัดอันดับจำลองประจำวัน -->
+        <div class="cyber-glass rounded-xl p-3 h-36 flex flex-col justify-between">
+          <div class="text-[10px] text-purple-400 font-bold uppercase tracking-wider flex justify-between">
+            <span>ตารางอันดับสะสมประจำวัน (EXP)</span>
+            <span class="text-green-400"><i class="fa-solid fa-circle"></i> สด</span>
+          </div>
+          <div class="flex-grow overflow-y-auto no-scrollbar space-y-1.5 my-2" id="game-leaderboard">
+            <!-- จัดอันดับจะแสดงที่นี่จากข้อมูล -->
+          </div>
+        </div>
+      </div>
+
+      <!-- สวนสนุกเกมมินิ 2 เกมเล่นได้จริงเพื่อเก็บคะแนน -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- เกมที่ 1: Titan Tap Clicker (เคาะพลังไททัน) -->
+        <div class="cyber-glass rounded-2xl p-5 flex flex-col justify-between h-[420px] relative overflow-hidden">
+          <div>
+            <div class="flex items-center justify-between border-b border-purple-500/20 pb-2">
+              <span class="font-bold text-sm"><i class="fa-solid fa-hand-pointer text-yellow-400"></i> เกมที่ 1: Titan Tap Clicker</span>
+              <span class="text-xs bg-yellow-500/20 text-yellow-300 px-2 py-0.5 rounded-md font-bold">รับสูงถึง 1,200 EXP /รอบ</span>
+            </div>
+            <p class="text-[11px] text-purple-400 mt-1">กติกา: กดคลิกที่แกนกลางเพื่อสะสมพลังงานไททันให้ได้มากที่สุดภายในเวลา 15 วินาที!</p>
+          </div>
+
+          <!-- สนามเล่นเกม คลิกเกอร์ -->
+          <div class="flex-grow flex flex-col items-center justify-center space-y-4">
+            <div id="clicker-arena" class="hidden flex flex-col items-center">
+              <div class="flex gap-8 text-sm font-bold mb-2">
+                <div>เวลา: <span id="clicker-timer" class="text-red-400 font-bold orbitron">15</span> วินาที</div>
+                <div>คะแนน: <span id="clicker-score" class="text-green-400 font-bold orbitron">0</span></div>
+              </div>
+              <button onclick="registerClick()" class="w-32 h-32 rounded-full bg-gradient-to-br from-purple-600 via-pink-600 to-indigo-600 border-4 border-white/20 flex items-center justify-center text-3xl shadow-xl shadow-purple-500/50 transform active:scale-95 transition-transform">
+                💥
+              </button>
+            </div>
+            <div id="clicker-start-screen" class="text-center">
+              <span class="text-4xl block mb-2">⚡</span>
+              <button onclick="startClickerGame()" class="px-6 py-2 bg-purple-600 hover:bg-purple-500 font-bold rounded-lg text-sm transition shadow-lg shadow-purple-500/20">เริ่มต้นทดสอบความไว</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- เกมที่ 2: Titan Avoid Meteor (หลบอุกกาบาตอวกาศ) -->
+        <div class="cyber-glass rounded-2xl p-5 flex flex-col justify-between h-[420px] relative overflow-hidden">
+          <div>
+            <div class="flex items-center justify-between border-b border-purple-500/20 pb-2">
+              <span class="font-bold text-sm"><i class="fa-solid fa-space-shuttle text-cyan-400"></i> เกมที่ 2: Meteor Avoidance</span>
+              <span class="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-md font-bold">รับสูงถึง 2,000 EXP /รอบ</span>
+            </div>
+            <p class="text-[11px] text-purple-400 mt-1">กติกา: นำทางยานรบหลบหินอุกกาบาตตกลงมา (คลิกซ้าย-ขวาบนจอ หรือใช้คีย์บอร์ดซ้าย-ขวา)</p>
+          </div>
+
+          <!-- พื้นที่แสดง Canvas บอร์ดเกมหลบดาวตก -->
+          <div class="flex-grow flex flex-col items-center justify-center mt-3 relative">
+            <canvas id="game-canvas" width="300" height="220" class="bg-black/80 rounded-xl border border-purple-500/30 hidden"></canvas>
+            <div id="meteor-controls" class="hidden w-full flex justify-between px-6 mt-2">
+              <button onclick="movePlayerLeft()" class="px-4 py-2 bg-purple-950/80 border border-purple-500/40 rounded-xl text-lg font-bold"><i class="fa-solid fa-arrow-left"></i> ซ้าย</button>
+              <button onclick="movePlayerRight()" class="px-4 py-2 bg-purple-950/80 border border-purple-500/40 rounded-xl text-lg font-bold">ขวา <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div id="meteor-start-screen" class="text-center">
+              <span class="text-4xl block mb-2">🚀</span>
+              <button onclick="startMeteorGame()" class="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 font-bold rounded-lg text-sm transition shadow-lg shadow-cyan-500/20">เริ่มขับเคลื่อนยานรบ</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ท้ายหน้าแสดงสิทธิ์และข้อมูล (Footer) -->
+  <footer class="cyber-glass border-t border-purple-500/20 px-4 py-6 text-center space-y-4">
+    <div class="flex flex-col md:flex-row justify-between items-center max-w-7xl mx-auto gap-4">
+      <div class="text-left">
+        <h3 class="orbitron text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">KT_KingTitan</h3>
+        <p class="text-xs text-purple-400 mt-1">&copy; 2026 KT_KingTitan. All rights reserved. เว็บไซต์เพื่อกลุ่มแคลนอย่างเป็นทางการ</p>
+      </div>
+      
+      <!-- การติดต่อทางอื่น -->
+      <div class="flex items-center gap-4">
+        <span class="text-xs text-purple-400 font-bold">ช่องทางติดต่อหลักแคลน:</span>
+        <a href="https://www.facebook.com/share/1HKttkRqGR/" target="_blank" class="transform hover:scale-110 transition w-9 h-9 bg-blue-600/20 border border-blue-500/50 rounded-lg flex items-center justify-center text-blue-400"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="https://www.instagram.com/kt_kiattisak_?igsh=YzA5Z3lsNW90c2ho" target="_blank" class="transform hover:scale-110 transition w-9 h-9 bg-pink-600/20 border border-pink-500/50 rounded-lg flex items-center justify-center text-pink-400"><i class="fa-brands fa-instagram"></i></a>
+        <a href="https://www.tiktok.com/@kt_kiattisak_?_r=1&_t=ZS-95nVtr0Fq0O" target="_blank" class="transform hover:scale-110 transition w-9 h-9 bg-slate-900/50 border border-slate-500/50 rounded-lg flex items-center justify-center text-white"><i class="fa-brands fa-tiktok"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- โมดัลขยายภาพขนาดใหญ่ (Lightbox) -->
+  <div id="image-lightbox" class="fixed inset-0 bg-black/95 z-50 hidden flex items-center justify-center p-4">
+    <button onclick="closeLargeImage()" class="absolute top-6 right-6 text-white text-3xl hover:text-purple-400"><i class="fa-solid fa-xmark"></i></button>
+    <img id="lightbox-img" src="" class="max-w-full max-h-[85vh] rounded-xl border border-purple-500/30 object-contain">
+  </div>
+
+  <script>
+    // --- สภาพแวดล้อมฐานข้อมูลจำลอง (Fallback Hybrid Mock Database) ---
+    const defaultMockUser = {
+      uid: "33580840",
+      nickname: "โจ้",
+      ign: "KT¹_Egoist™",
+      role: "Leader",
+      status: "Approved",
+      level: 10,
+      exp: 100000,
+      bio: "ผู้ก่อตั้งแคลน KT_KingTitan",
+      avatar: "",
+      facebook: "https://www.facebook.com/share/1HKttkRqGR/",
+      instagram: "https://www.instagram.com/kt_kiattisak_",
+      customFrame: "frame-lv10",
+      customBanner: "banner-rgb-active",
+      customTitle: "KING TITAN",
+      customNameColor: "color-rgb"
+    };
+
+    let localState = {
+      currentUser: null,
+      members: [
+        defaultMockUser // แสดงรายชื่อเฉพาะผู้ที่สมัครสมาชิกเข้าใช้งานจริงเท่านั้น
+      ],
+      posts: [
+        { postId: "P_1", authorUid: "33580840", authorName: "KT¹_Egoist™", content: "ยินดีต้อนรับทุกคนสู่แคลน KT_KingTitan ขอให้รักษาเกียรติและปฏิบัติตามกฎแคลนอย่างเคร่งครัดนะครับ!", photo: "", type: "Announcement", likes: [], timestamp: "14/06/2026, 11:20:00" }
+      ],
+      chatMessages: [
+        { msgId: "M_1", senderUid: "33580840", senderName: "โจ้", role: "Leader", text: "ยินดีต้อนรับเพื่อนๆ พี่น้องทุกคนเข้าสู่ห้องสนทนาหลัก!", timestamp: "14/06/2026, 10:00:00", type: "Group", recipientUid: "" }
+      ],
+      currentChatChannel: "Group",
+      currentPrivateTarget: null,
+      muteCount: 0,
+      isMuted: false,
+      
+      // ตัวแปรการแต่งโปรไฟล์ชั่วคราว
+      selectedFrame: "frame-lv1",
+      selectedBanner: "banner-glass",
+      selectedTitle: "Rookie",
+      selectedNameColor: "color-default"
+    };
+
+    // แบนเนอร์ที่ปลดล็อกตามระดับเลเวล
+    const bannerSettings = {
+      "banner-glass": { name: "กระจกเงาเรียบ (Default)", lvl: 1, class: "banner-glass" },
+      "banner-cyber": { name: "ไซเบอร์นีออน (Cyber Neon)", lvl: 3, class: "banner-cyber" },
+      "banner-ice": { name: "ธาตุน้ำแข็งเพชร (Ice Cyan)", lvl: 5, class: "banner-ice" },
+      "banner-fire": { name: "ปลุกเปลวไฟ (Crimson Fire)", lvl: 7, class: "banner-fire" },
+      "banner-cosmic": { name: "เนบิวลาสีชมพู (Cosmic Pink)", lvl: 8, class: "banner-cosmic" },
+      "banner-rgb-active": { name: "แอนิเมชั่นเรืองแสง (Liquid RGB)", lvl: 10, class: "banner-rgb-active" }
+    };
+
+    // ฉายาที่ปลดล็อกตามระดับเลเวล
+    const titleSettings = {
+      "Rookie": { label: "[ Rookie ]", lvl: 1 },
+      "Bronze": { label: "[ Bronze ]", lvl: 2 },
+      "Silver": { label: "[ Silver ]", lvl: 3 },
+      "Gold Elite": { label: "[ Gold Elite ]", lvl: 4 },
+      "Platinum": { label: "[ Platinum ]", lvl: 5 },
+      "Diamond": { label: "[ Diamond ]", lvl: 6 },
+      "Master": { label: "[ Master ]", lvl: 7 },
+      "Grandmaster": { label: "[ Grandmaster ]", lvl: 8 },
+      "Legend": { label: "[ Legend ]", lvl: 9 },
+      "KING TITAN": { label: "[ KING TITAN ] 👑", lvl: 10 }
+    };
+
+    // สีชื่อที่ปลดล็อกตามระดับเลเวล
+    const colorSettings = {
+      "color-default": { name: "สีขาวเริ่มต้น", lvl: 1, class: "color-default" },
+      "color-green": { name: "สีเขียวอ่อนเรืองแสง", lvl: 2, class: "color-green" },
+      "color-blue": { name: "สีฟ้าสกายบลู", lvl: 3, class: "color-blue" },
+      "color-gold": { name: "สีทองคำประกาย", lvl: 4, class: "color-gold" },
+      "color-purple": { name: "สีม่วงเวทมนตร์", lvl: 5, class: "color-purple" },
+      "color-cyan": { name: "สีฟ้าเพชรวิบวับ", lvl: 6, class: "color-cyan" },
+      "color-red": { name: "สีแดงราชันเพลิง", lvl: 7, class: "color-red" },
+      "color-rainbow": { name: "สีสายรุ้งรันความถี่", lvl: 8, class: "color-rainbow" },
+      "color-rgb": { name: "สี Dynamic RGB ขยับได้ 👑", lvl: 10, class: "color-rgb" }
+    };
+
+    // โหลดโพสต์และแชทจาก localStorage ถ้ามี
+    try {
+      const savedPosts = localStorage.getItem('kt_titan_posts');
+      if (savedPosts) localState.posts = JSON.parse(savedPosts);
+      const savedChats = localStorage.getItem('kt_titan_chats');
+      if (savedChats) localState.chatMessages = JSON.parse(savedChats);
+    } catch (e) {
+      console.warn("ไม่สามารถกู้คืนข้อมูล LocalStorage ได้", e);
+    }
+
+    // ลิงก์รูปเลเวลต่างๆ เพื่อประกอบข้อมูลความสวยงาม
+    const levelSettings = {
+      1: { name: "[ Rookie ]", title: "Beginner", frame: "frame-lv1", color: "text-white", glow: "" },
+      2: { name: "[ Bronze ]", title: "Bronze", frame: "frame-lv2", color: "text-green-400", glow: "" },
+      3: { name: "[ Silver ]", title: "Silver", frame: "frame-lv3", color: "text-sky-400", glow: "shadow-sky-500" },
+      4: { name: "[ Gold Elite ]", title: "Gold", frame: "frame-lv4", color: "text-yellow-400", glow: "shadow-yellow-500" },
+      5: { name: "[ Platinum ]", title: "Platinum", frame: "frame-lv5", color: "text-purple-400", glow: "shadow-purple-500" },
+      6: { name: "[ Diamond ]", title: "Diamond", frame: "frame-lv6", color: "text-cyan-400", glow: "shadow-cyan-400" },
+      7: { name: "[ Master ]", title: "Master", frame: "frame-lv7", color: "text-red-500", glow: "shadow-red-500" },
+      8: { name: "[ Grandmaster ]", title: "Grandmaster", frame: "frame-lv8", color: "text-pink-500", glow: "shadow-pink-500" },
+      9: { name: "[ Legend ]", title: "Legend", frame: "frame-lv9", color: "text-orange-500", glow: "shadow-orange-500" },
+      10: { name: "[ KING TITAN ]", title: "KING TITAN", frame: "frame-lv10", color: "text-rgb", glow: "shadow-red-500 animate-pulse" }
+    };
+
+    // ตรวจจับว่ารันบนระบบ GAS จริงหรือไม่
+    const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
+
+    // ระบบเรียกใช้งาน Backend API
+    function callBackend(functionName, args = [], successCallback, errorCallback) {
+      if (isGAS) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (successCallback) successCallback(res);
+          })
+          .withFailureHandler((err) => {
+            console.error("GAS error:", err);
+            if (errorCallback) errorCallback(err);
+          })[functionName](...args);
+      } else {
+        setTimeout(() => {
+          try {
+            const res = simulateBackend(functionName, args);
+            if (successCallback) successCallback(res);
+          } catch (err) {
+            if (errorCallback) errorCallback(err);
+          }
+        }, 300);
+      }
+    }
+
+    // ฟังก์ชั่นประมวลผลเซิร์ฟเวอร์จำลองเพื่อทดสอบทันใจบนเบราว์เซอร์ปกติ
+    function simulateBackend(func, args) {
+      if (func === "registerMember") {
+        const data = args[0];
+        const exists = localState.members.some(m => m.uid === data.uid);
+        if (exists) return { success: false, message: "UID นี้มีการลงทะเบียนในระบบเรียบร้อยแล้ว!" };
+        localState.members.push({
+          uid: data.uid, nickname: data.nickname, ign: data.ign, role: "Member", status: "Pending",
+          level: 1, exp: 0, bio: "สวัสดีครับ ยินดีที่ได้เข้าร่วมแคลน", avatar: "", facebook: "", instagram: "", 
+          customFrame: "frame-lv1", customBanner: "banner-glass", customTitle: "Rookie", customNameColor: "color-default"
+        });
+        return { success: true, message: "สมัครสมาชิกสำเร็จ! กรุณารอหัวแคลนหรือที่ปรึกษาทำการอนุมัติเข้าแคลน" };
+      }
+      
+      if (func === "loginMember") {
+        const [uid, pwd] = args;
+        if (uid === "jo" && pwd === "jokttv123") {
+          return { success: true, user: defaultMockUser };
+        }
+        const member = localState.members.find(m => m.uid === uid);
+        if (member) {
+          if (member.status === "Banned") return { success: false, message: "บัญชีของคุณถูกแบนจากแคลนแล้ว!" };
+          return { success: true, user: member };
+        }
+        return { success: false, message: "UID หรือรหัสผ่านไม่ถูกต้อง หรือยังไม่ได้สมัครสมาชิก!" };
+      }
+
+      if (func === "getMembers") {
+        return localState.members;
+      }
+
+      if (func === "updateProfile") {
+        const [uid, data] = args;
+        const user = localState.members.find(m => m.uid.toString() === uid.toString());
+        if (user) {
+          user.bio = data.bio;
+          if (data.avatar) user.avatar = data.avatar;
+          user.facebook = data.facebook;
+          user.instagram = data.instagram;
+          user.customFrame = data.customFrame || user.customFrame || "frame-lv1";
+          user.customBanner = data.customBanner || user.customBanner || "banner-glass";
+          user.customTitle = data.customTitle || user.customTitle || "Rookie";
+          user.customNameColor = data.customNameColor || user.customNameColor || "color-default";
+          return { success: true };
+        }
+        return { success: false };
+      }
+
+      if (func === "updateMemberStatus") {
+        const [operatorUID, targetUID, action, extraValue] = args;
+        const operator = localState.members.find(m => m.uid === operatorUID);
+        if (!operator || (operator.role !== "Leader" && operator.role !== "Advisor")) {
+          return { success: false, message: "สิทธิ์ไม่เพียงพอ!" };
+        }
+        const targetIdx = localState.members.findIndex(m => m.uid === targetUID);
+        if (targetIdx > -1) {
+          const target = localState.members[targetIdx];
+          if (operator.role === "Advisor" && (target.role === "Leader" || target.role === "Advisor")) {
+            return { success: false, message: "ไม่มีสิทธิ์ปรับแต่ง!" };
+          }
+          if (action === "approve") target.status = "Approved";
+          else if (action === "kick") localState.members.splice(targetIdx, 1);
+          else if (action === "ban") target.status = "Banned";
+          else if (action === "promote") target.role = "Advisor";
+          else if (action === "demote") target.role = "Member";
+          else if (action === "set_level") {
+            target.level = parseInt(extraValue.level);
+            target.exp = parseInt(extraValue.exp);
+          }
+          return { success: true, message: "ดำเนินการเรียบร้อย" };
+        }
+        return { success: false, message: "ไม่พบข้อมูลเป้าหมาย" };
+      }
+
+      if (func === "getPosts") {
+        return [...localState.posts].reverse();
+      }
+
+      if (func === "addPost") {
+        const [uid, content, photo, type] = args;
+        const author = localState.members.find(m => m.uid === uid);
+        const newPost = {
+          postId: "P_" + Date.now(),
+          authorUid: uid,
+          authorName: author ? author.ign : "Unknown",
+          content: content,
+          photo: photo || "",
+          type: type,
+          likes: [],
+          timestamp: new Date().toLocaleString()
+        };
+        localState.posts.push(newPost);
+        return { success: true };
+      }
+
+      if (func === "toggleLikePost") {
+        const [uid, postId] = args;
+        const post = localState.posts.find(p => p.postId === postId);
+        if (post) {
+          const idx = post.likes.indexOf(uid);
+          if (idx > -1) post.likes.splice(idx, 1);
+          else post.likes.push(uid);
+          return { success: true, likes: post.likes };
+        }
+        return { success: false };
+      }
+
+      if (func === "getChatMessages") {
+        return localState.chatMessages;
+      }
+
+      if (func === "sendChatMessage") {
+        const [senderUID, text, type, recipientUID] = args;
+        const sender = localState.members.find(m => m.uid === senderUID);
+        const newMsg = {
+          msgId: "M_" + Date.now(),
+          senderUid: senderUID,
+          senderName: sender ? sender.nickname : "Unknown",
+          role: sender ? sender.role : "Member",
+          text: text,
+          timestamp: new Date().toLocaleString(),
+          type: type,
+          recipientUid: recipientUID || ""
+        };
+        localState.chatMessages.push(newMsg);
+        return { success: true };
+      }
+
+      if (func === "saveGameScore") {
+        const [uid, earnedExp] = args;
+        let user = localState.members.find(m => m.uid.toString() === uid.toString());
+        if (!user && localState.currentUser && localState.currentUser.uid.toString() === uid.toString()) {
+          user = localState.currentUser;
+          localState.members.push(user);
+        }
+        if (user) {
+          user.exp = Math.min(100000, (parseInt(user.exp) || 0) + parseInt(earnedExp));
+          user.level = Math.min(10, Math.floor(user.exp / 10000) + 1);
+          if (localState.currentUser && localState.currentUser.uid.toString() === uid.toString()) {
+            localState.currentUser.exp = user.exp;
+            localState.currentUser.level = user.level;
+          }
+          return { success: true, level: user.level, exp: user.exp, added: earnedExp };
+        }
+        return { success: false };
+      }
+    }
+
+    // ซิงค์และดึงข้อมูลอัปเดตใหม่ๆ จาก Google Apps Script (ถ้าเชื่อมต่อสำเร็จ)
+    function syncFromServer() {
+      if (!isGAS || !localState.currentUser) return;
+      callBackend("getPosts", [], (posts) => {
+        if (posts && posts.length > 0) {
+          localState.posts = posts;
+          try { localStorage.setItem('kt_titan_posts', JSON.stringify(posts)); } catch(e){}
+          if (document.getElementById('tab-feed').style.display !== 'none' && !document.getElementById('tab-feed').classList.contains('hidden')) {
+            loadSocialFeed();
+          }
+        }
+      });
+      callBackend("getChatMessages", [localState.currentUser.uid], (messages) => {
+        if (messages && messages.length > 0) {
+          localState.chatMessages = messages;
+          try { localStorage.setItem('kt_titan_chats', JSON.stringify(messages)); } catch(e){}
+          if (document.getElementById('tab-chat').style.display !== 'none' && !document.getElementById('tab-chat').classList.contains('hidden')) {
+            refreshChatData();
+          }
+        }
+      });
+    }
+
+    // เริ่มทำงานระบบซิงค์พื้นหลังอัตโนมัติทุกๆ 5 วินาที
+    setInterval(syncFromServer, 5000);
+
+    // --- จัดการการนำทางแอป (App Navigation) ---
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(section => {
+        section.classList.add('hidden');
+        section.classList.remove('block');
+      });
+      
+      const targetSec = document.getElementById('tab-' + tabName);
+      if (targetSec) {
+        targetSec.classList.remove('hidden');
+        targetSec.classList.add('block');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-purple-500/20', 'text-purple-300');
+      });
+      const activeBtn = document.getElementById('btn-' + tabName);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-purple-500/20', 'text-purple-300');
+      }
+
+      if (tabName === 'dashboard') {
+        loadClanMembers();
+      } else if (tabName === 'feed') {
+        loadSocialFeed();
+      } else if (tabName === 'chat') {
+        loadChatSession();
+      } else if (tabName === 'games') {
+        updateMyProfileStatsInGame();
+        drawLeaderboard();
+      }
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+      menu.classList.toggle('flex');
+    }
+
+    // --- เอฟเฟกต์แอมเบียนต์ลอยของจุดแสง ---
+    function generateBackgroundParticles() {
+      const bg = document.getElementById('glowing-particles');
+      bg.innerHTML = '';
+      for (let i = 0; i < 15; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.width = Math.random() * 200 + 50 + 'px';
+        p.style.height = p.style.width;
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.top = Math.random() * 100 + 'vh';
+        p.style.animationDelay = Math.random() * 10 + 's';
+        p.style.animationDuration = Math.random() * 15 + 15 + 's';
+        bg.appendChild(p);
+      }
+    }
+
+    // สลับแท็บย่อยแผงปรับแต่งโปรไฟล์ (iOS 26 Liquid Tab Switcher)
+    function switchCustomTab(tabID) {
+      document.querySelectorAll('.cust-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('cust-panel-' + tabID).classList.remove('hidden');
+      
+      const tabs = ['bio', 'frames', 'banners', 'styles'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('cust-tab-' + t);
+        if (t === tabID) {
+          btn.className = "px-4 py-2 font-bold text-xs rounded-t-lg bg-purple-500/20 text-purple-200 border-b border-purple-400";
+        } else {
+          btn.className = "px-4 py-2 font-bold text-xs rounded-t-lg hover:bg-purple-500/10 text-purple-400";
+        }
+      });
+    }
+
+    // --- ระบบตรวจสอบความปลอดภัย (Authentication Process) ---
+    function checkUserSession() {
+      if (localState.currentUser) {
+        document.querySelectorAll('.auth-only').forEach(el => el.classList.remove('hidden'));
+        
+        document.getElementById('user-pill').classList.remove('hidden');
+        document.getElementById('pill-name').textContent = localState.currentUser.ign;
+        if (localState.currentUser.avatar) {
+          document.getElementById('pill-avatar').src = localState.currentUser.avatar;
+          document.getElementById('feed-creator-avatar').src = localState.currentUser.avatar;
+        }
+
+        if (localState.currentUser.role === 'Leader') {
+          document.getElementById('announcement-checkbox-container').classList.remove('hidden');
+        } else {
+          document.getElementById('announcement-checkbox-container').classList.add('hidden');
+        }
+
+        // นำเข้าข้อมูลแต่งโปรไฟล์ตั้งต้นของ User เข้าสู่หน้าแต่ง
+        localState.selectedFrame = localState.currentUser.customFrame || "frame-lv1";
+        localState.selectedBanner = localState.currentUser.customBanner || "banner-glass";
+        localState.selectedTitle = localState.currentUser.customTitle || "Rookie";
+        localState.selectedNameColor = localState.currentUser.customNameColor || "color-default";
+
+        // เติมฟอร์มประวัติส่วนตัว
+        document.getElementById('my-bio').value = localState.currentUser.bio || '';
+        document.getElementById('my-facebook').value = localState.currentUser.facebook || '';
+        document.getElementById('my-instagram').value = localState.currentUser.instagram || '';
+        
+        // อัปเดตพรีวิวสดทันที
+        updateLiveCard();
+        
+        // สร้างรายการเลือกของตามเลเวลผู้เล่น
+        generateFrameSelector();
+        generateBannerSelector();
+        generateTitleSelector();
+        generateColorSelector();
+      } else {
+        document.querySelectorAll('.auth-only').forEach(el => el.classList.add('hidden'));
+        document.getElementById('user-pill').classList.add('hidden');
+      }
+    }
+
+    // อัปเดตพรีวิวการ์ดเรียลไทม์
+    function updateLiveCard() {
+      if (!localState.currentUser) return;
+      
+      const bioText = document.getElementById('my-bio').value.trim();
+      const fbLink = document.getElementById('my-facebook').value.trim();
+      const igLink = document.getElementById('my-instagram').value.trim();
+      const avatarSrc = localState.tempAvatarBase64 || localState.currentUser.avatar || 'https://i.ibb.co/6RZvDpS2/file-00000000f560720b85cfae9bf2457176.png';
+
+      // วาดแบนเนอร์การ์ดตามสไตล์ที่เลือก
+      document.getElementById('live-card-banner').className = `h-28 w-full transition-all duration-300 ${localState.selectedBanner}`;
+      
+      // วาดรูปโปรไฟล์และกรอบ
+      document.getElementById('live-card-avatar').src = avatarSrc;
+      document.getElementById('live-card-frame').className = `w-24 h-24 rounded-full overflow-hidden p-1.5 bg-[#1e0933] transition-all duration-300 ${localState.selectedFrame}`;
+      document.getElementById('live-card-level-tag').textContent = `Lv.${localState.currentUser.level || 1}`;
+      
+      // วาดชื่อตัวละครพร้อมเรืองแสงสว่าง
+      const nameEl = document.getElementById('live-card-name');
+      nameEl.className = `font-extrabold text-lg orbitron tracking-wide transition-all duration-300 ${localState.selectedNameColor}`;
+      nameEl.innerHTML = `${localState.currentUser.ign} ${localState.currentUser.level === 10 ? '👑' : ''}`;
+
+      // วาดฉายายศ
+      const badgeText = titleSettings[localState.selectedTitle]?.label || "[ Rookie ]";
+      document.getElementById('live-card-title-badge').textContent = badgeText;
+
+      // วาดข้อมูลตัวเลข
+      document.getElementById('live-card-nickname').textContent = localState.currentUser.nickname || '-';
+      document.getElementById('live-card-uid').textContent = localState.currentUser.uid || '-';
+      document.getElementById('live-card-bio').textContent = bioText ? `"${bioText}"` : '"ยังไม่มีคำอธิบายประวัติตัวตน..."';
+
+      // วาดปุ่มลิงก์ติดต่อ
+      const fbBtn = document.getElementById('live-card-fb');
+      if (fbLink) {
+        fbBtn.href = fbLink;
+        fbBtn.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        fbBtn.removeAttribute('href');
+        fbBtn.classList.add('opacity-40', 'pointer-events-none');
+      }
+
+      const igBtn = document.getElementById('live-card-ig');
+      if (igLink) {
+        igBtn.href = igLink;
+        igBtn.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        igBtn.removeAttribute('href');
+        igBtn.classList.add('opacity-40', 'pointer-events-none');
+      }
+    }
+
+    // 1️⃣ สร้างลิสต์เลือกกรอบโปรไฟล์สไตล์ Discord
+    function generateFrameSelector() {
+      const grid = document.getElementById('frame-selector-grid');
+      grid.innerHTML = '';
+      
+      const userLevel = parseInt(localState.currentUser.level) || 1;
+      
+      for (let lvl = 1; lvl <= 10; lvl++) {
+        const isLocked = lvl > userLevel;
+        const btn = document.createElement('button');
+        btn.disabled = isLocked;
+        
+        // ไฮไลต์ถ้าเลือกอยู่
+        const frameID = `frame-lv${lvl}`;
+        const isSelected = localState.selectedFrame === frameID;
+        
+        btn.className = `w-12 h-12 rounded-full flex items-center justify-center relative border-2 transition ${isSelected ? 'border-purple-400 bg-purple-500/20 scale-105' : 'border-purple-500/30'} ${isLocked ? 'opacity-30 bg-black/40 border-purple-950/20 cursor-not-allowed' : 'bg-purple-900/40 hover:scale-105'}`;
+        
+        btn.innerHTML = `
+          <div class="w-8 h-8 rounded-full frame-lv${lvl} flex items-center justify-center text-[10px] orbitron font-bold">
+            ${isLocked ? '<i class="fa-solid fa-lock text-[8px] text-purple-400"></i>' : lvl}
+          </div>
+        `;
+        
+        if (!isLocked) {
+          btn.onclick = () => {
+            localState.selectedFrame = frameID;
+            updateLiveCard();
+            generateFrameSelector(); // วาดใหม่เพื่อย้ายจุดเลือกไฮไลท์
+          };
+        }
+        grid.appendChild(btn);
+      }
+    }
+
+    // 2️⃣ สร้างรายการเลือกแบนเนอร์พื้นหลังการ์ดโปรไฟล์
+    function generateBannerSelector() {
+      const grid = document.getElementById('banner-selector-grid');
+      grid.innerHTML = '';
+
+      const userLevel = parseInt(localState.currentUser.level) || 1;
+
+      Object.keys(bannerSettings).forEach(bannerID => {
+        const meta = bannerSettings[bannerID];
+        const isLocked = meta.lvl > userLevel;
+        const isSelected = localState.selectedBanner === bannerID;
+
+        const btn = document.createElement('button');
+        btn.disabled = isLocked;
+        btn.className = `p-2 rounded-xl border text-left flex flex-col justify-between h-20 transition ${isSelected ? 'border-purple-400 bg-purple-500/20' : 'border-purple-500/10 bg-purple-950/20'} ${isLocked ? 'opacity-35 cursor-not-allowed' : 'hover:scale-[1.02]'}`;
+
+        btn.innerHTML = `
+          <div class="w-full h-8 rounded-lg ${meta.class}"></div>
+          <div class="flex justify-between items-center w-full mt-1.5">
+            <span class="text-[10px] font-bold text-purple-200 truncate pr-1">${meta.name}</span>
+            <span class="text-[8px] orbitron font-bold text-yellow-400 whitespace-nowrap">${isLocked ? `<i class="fa-solid fa-lock"></i> Lv.${meta.lvl}` : 'ใช้งานได้'}</span>
+          </div>
+        `;
+
+        if (!isLocked) {
+          btn.onclick = () => {
+            localState.selectedBanner = bannerID;
+            updateLiveCard();
+            generateBannerSelector();
+          };
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    // 3️⃣ สร้างเมนูเลือกฉายาประจำตัวปลดล็อกตามเวล
+    function generateTitleSelector() {
+      const select = document.getElementById('my-title-select');
+      select.innerHTML = '';
+
+      const userLevel = parseInt(localState.currentUser.level) || 1;
+
+      Object.keys(titleSettings).forEach(titleKey => {
+        const meta = titleSettings[titleKey];
+        const isLocked = meta.lvl > userLevel;
+
+        const option = document.createElement('option');
+        option.value = titleKey;
+        option.disabled = isLocked;
+        option.selected = localState.selectedTitle === titleKey;
+        option.textContent = `${meta.label} ${isLocked ? `[🔒 ปลดล็อกที่ Lv.${meta.lvl}]` : ''}`;
+        
+        select.appendChild(option);
+      });
+    }
+
+    function selectProfileTitle(value) {
+      localState.selectedTitle = value;
+      updateLiveCard();
+    }
+
+    // 4️⃣ สร้างเมนูเลือกสีชื่อเรืองแสงตามระดับเลเวล
+    function generateColorSelector() {
+      const select = document.getElementById('my-color-select');
+      select.innerHTML = '';
+
+      const userLevel = parseInt(localState.currentUser.level) || 1;
+
+      Object.keys(colorSettings).forEach(colorKey => {
+        const meta = colorSettings[colorKey];
+        const isLocked = meta.lvl > userLevel;
+
+        const option = document.createElement('option');
+        option.value = colorKey;
+        option.disabled = isLocked;
+        option.selected = localState.selectedNameColor === colorKey;
+        option.textContent = `${meta.name} ${isLocked ? `[🔒 ปลดล็อกที่ Lv.${meta.lvl}]` : ''}`;
+        
+        select.appendChild(option);
+      });
+    }
+
+    function selectProfileColor(value) {
+      localState.selectedNameColor = value;
+      updateLiveCard();
+    }
+
+    function submitRegister(e) {
+      e.preventDefault();
+      const payload = {
+        uid: document.getElementById('reg-uid').value.trim(),
+        nickname: document.getElementById('reg-nickname').value.trim(),
+        ign: document.getElementById('reg-ign').value.trim(),
+        password: document.getElementById('reg-password').value,
+        age: document.getElementById('reg-age').value.trim()
+      };
+
+      Swal.fire({
+        title: 'กำลังลงทะเบียน...',
+        text: 'กรุณารอสักครู่เพื่อตรวจสอบและเก็บข้อมูลลงชีตแคลน',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+      });
+
+      callBackend("registerMember", [payload], (res) => {
+        Swal.close();
+        if (res.success) {
+          Swal.fire({ icon: 'success', title: 'สำเร็จ!', text: res.message, confirmButtonColor: '#8b5cf6' });
+          document.getElementById('register-form').reset();
+        } else {
+          Swal.fire({ icon: 'error', title: 'ล้มเหลว', text: res.message, confirmButtonColor: '#ef4444' });
+        }
+      });
+    }
+
+    function submitLogin(e) {
+      e.preventDefault();
+      const uid = document.getElementById('login-uid').value.trim();
+      const pwd = document.getElementById('login-password').value;
+
+      Swal.fire({
+        title: 'กำลังตรวจสอบสถานะเข้าแคลน...',
+        didOpen: () => { Swal.showLoading(); }
+      });
+
+      callBackend("loginMember", [uid, pwd], (res) => {
+        Swal.close();
+        if (res.success) {
+          if (res.user.status === 'Pending') {
+            Swal.fire({
+              icon: 'warning',
+              title: 'อยู่ระหว่างพิจารณาอนุมัติ!',
+              text: 'ใบสมัครแคลนของคุณถูกลงทะเบียนแล้ว กรุณารอหัวแคลน (โจ้) หรือที่ปรึกษาทำการยอมรับเข้าแคลน!',
+              confirmButtonColor: '#f59e0b'
+            });
+            return;
+          }
+          localState.currentUser = res.user;
+          
+          try {
+            localStorage.setItem('kt_titan_session', JSON.stringify({ uid: uid, password: pwd }));
+          } catch (err) {
+            console.warn("ไม่สามารถเซฟลง localStorage ได้", err);
+          }
+
+          checkUserSession();
+          
+          Swal.fire({
+            icon: 'success',
+            title: 'ยินดีต้อนรับเข้าสู่แคลน!',
+            text: `สแกนความปลอดภัยสำเร็จ ยินดีต้อนรับ ${res.user.ign}`,
+            timer: 2000,
+            showConfirmButton: false
+          });
+
+          // สลับเข้าแดชบอร์ดสมาชิกทันที
+          switchTab('dashboard');
+        } else {
+          Swal.fire({ icon: 'error', title: 'ผิดพลาด', text: res.message, confirmButtonColor: '#ef4444' });
+        }
+      });
+    }
+
+    function logout() {
+      localState.currentUser = null;
+      try {
+        localStorage.removeItem('kt_titan_session');
+      } catch (err) {
+        console.warn("ไม่สามารถลบข้อมูลจาก localStorage ได้", err);
+      }
+
+      checkUserSession();
+      Swal.fire({ icon: 'info', title: 'ออกจากระบบแล้ว', text: 'ขอบคุณที่เข้ามาร่วมมีส่วนร่วมในแอปพลิเคชันแคลน!', timer: 1500, showConfirmButton: false });
+      switchTab('home');
+    }
+
+    // --- ส่วนงานแสดงรูปภาพเต็มๆ (Lightbox Image Control) ---
+    function viewLargeImage(src) {
+      if (!src) return;
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('image-lightbox').classList.remove('hidden');
+    }
+
+    function closeLargeImage() {
+      document.getElementById('image-lightbox').classList.add('hidden');
+    }
+
+    // --- ระบบจัดการประวัติและอัปเดตรูปตัวเอง (Personal Profile Controls) ---
+    function triggerAvatarUpload() {
+      document.getElementById('avatar-input').click();
+    }
+
+    function previewAvatar(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('profile-preview-img').src = e.target.result;
+        localState.tempAvatarBase64 = e.target.result; // บันทึกรูปในหน่วยความจำชั่วคราว
+        updateLiveCard();
+      }
+      reader.readAsDataURL(file);
+    }
+
+    function saveMyProfile() {
+      if (!localState.currentUser) return;
+      
+      const payload = {
+        bio: document.getElementById('my-bio').value.trim(),
+        facebook: document.getElementById('my-facebook').value.trim(),
+        instagram: document.getElementById('my-instagram').value.trim(),
+        avatar: localState.tempAvatarBase64 || null,
+        
+        // เพิ่มสเปกการปรับแต่งสไตล์ทั้งหมด
+        customFrame: localState.selectedFrame,
+        customBanner: localState.selectedBanner,
+        customTitle: localState.selectedTitle,
+        customNameColor: localState.selectedNameColor
+      };
+
+      Swal.fire({ title: 'กำลังบันทึกดีไซน์สไตล์โปรไฟล์...', didOpen: () => { Swal.showLoading(); } });
+
+      callBackend("updateProfile", [localState.currentUser.uid, payload], (res) => {
+        Swal.close();
+        if (res.success) {
+          // อัปเกรดสถานะไคลเอนต์ปัจจุบันแบบรวดเร็ว
+          localState.currentUser.bio = payload.bio;
+          if (payload.avatar) {
+            localState.currentUser.avatar = payload.avatar;
+            document.getElementById('pill-avatar').src = payload.avatar;
+            document.getElementById('feed-creator-avatar').src = payload.avatar;
+          }
+          localState.currentUser.facebook = payload.facebook;
+          localState.currentUser.instagram = payload.instagram;
+          localState.currentUser.customFrame = payload.customFrame;
+          localState.currentUser.customBanner = payload.customBanner;
+          localState.currentUser.customTitle = payload.customTitle;
+          localState.currentUser.customNameColor = payload.customNameColor;
+          
+          Swal.fire({ icon: 'success', title: 'แต่งโปรไฟล์สำเร็จ!', text: 'สไตล์ของคุณได้รับการอัปเดตถาวรเรียบร้อยแล้ว', timer: 1500, showConfirmButton: false });
+          loadClanMembers();
+        } else {
+          Swal.fire({ icon: 'error', title: 'ล้มเหลว', text: 'เกิดข้อผิดพลาดในการบันทึกข้อมูล โปรดลองใหม่อีกครั้ง!' });
+        }
+      });
+    }
+
+    // --- ดึงรายชื่อสมาชิกแคลนและแผงควบคุมระบบ (Member Roster Dashboard) ---
+    function loadClanMembers() {
+      callBackend("getMembers", [], (members) => {
+        if (members && members.length > 0) {
+          localState.members = members;
+        }
+
+        // สลับแสดงจำนวนรวม
+        const approvedCount = localState.members.filter(m => m.status === 'Approved').length;
+        document.getElementById('member-count').textContent = `สมาชิกแคลน: ${approvedCount} คน`;
+        
+        const container = document.getElementById('member-cards-container');
+        container.innerHTML = '';
+
+        // จัดทำเนียบแสดงผลเรียงตามบทบาทและระดับ (หัวแคลน > ที่ปรึกษา > ลูกแคลน)
+        const rolePriority = { Leader: 1, Advisor: 2, Member: 3 };
+        const sortedMembers = [...localState.members];
+        sortedMembers.sort((a, b) => {
+          if (rolePriority[a.role] !== rolePriority[b.role]) {
+            return rolePriority[a.role] - rolePriority[b.role];
+          }
+          return b.level - a.level;
+        });
+
+        sortedMembers.forEach(member => {
+          const isPending = member.status === 'Pending';
+          const isBanned = member.status === 'Banned';
+          const isOperatorAdmin = localState.currentUser.role === 'Leader' || localState.currentUser.role === 'Advisor';
+          
+          if ((isPending || isBanned) && !isOperatorAdmin) return;
+
+          const card = document.createElement('div');
+          card.className = `cyber-glass rounded-2xl overflow-hidden relative ${isPending ? 'border-amber-500/50 bg-amber-950/20' : ''} ${isBanned ? 'border-red-500/50 opacity-60' : ''}`;
+          
+          const memberLvl = member.level || 1;
+          const avatarUrl = member.avatar || 'https://i.ibb.co/6RZvDpS2/file-00000000f560720b85cfae9bf2457176.png';
+          
+          // ดึงกรอบโปรไฟล์ และแบนเนอร์ที่เลือกแต่งเองมาวาดสไตล์ Liquid Glass
+          const customFrame = member.customFrame || "frame-lv1";
+          const customBanner = member.customBanner || "banner-glass";
+          const customNameColor = member.customNameColor || "color-default";
+          const customTitle = member.customTitle ? (titleSettings[member.customTitle]?.label || "[ Rookie ]") : "[ Rookie ]";
+
+          let roleTag = '';
+          if (member.role === 'Leader') roleTag = `<span class="bg-gradient-to-r from-red-600 to-pink-600 px-2.5 py-0.5 rounded-full text-[9px] uppercase font-bold text-white shadow-lg shadow-pink-500/30">Leader 👑</span>`;
+          else if (member.role === 'Advisor') roleTag = `<span class="bg-blue-600 px-2.5 py-0.5 rounded-full text-[9px] uppercase font-bold text-white">Advisor 🛡️</span>`;
+          else roleTag = `<span class="bg-purple-950/80 border border-purple-500/40 px-2.5 py-0.5 rounded-full text-[9px] uppercase font-bold text-purple-300">Member</span>`;
+
+          if (isPending) roleTag = `<span class="bg-amber-600 px-2.5 py-0.5 rounded-full text-[9px] uppercase font-bold text-white animate-pulse">Pending Review</span>`;
+          if (isBanned) roleTag = `<span class="bg-red-800 px-2.5 py-0.5 rounded-full text-[9px] uppercase font-bold text-white">Banned</span>`;
+
+          card.innerHTML = `
+            <!-- ส่วนแบนเนอร์การ์ดสมาชิกที่แต่งเอง -->
+            <div class="h-16 w-full ${customBanner}"></div>
+
+            <div class="p-4 pt-0 relative -mt-8 flex flex-col justify-between min-h-[220px]">
+              <div>
+                <div class="flex items-center gap-3">
+                  <div class="relative cursor-pointer" onclick="viewLargeImage('${avatarUrl}')">
+                    <!-- แสดงสไตล์กรอบที่แต่งมา -->
+                    <div class="w-14 h-14 rounded-full overflow-hidden p-0.5 ${customFrame} bg-[#1e0933]">
+                      <img src="${avatarUrl}" class="w-full h-full object-cover rounded-full">
+                    </div>
+                    <div class="absolute -bottom-1 -right-1 bg-black/80 px-1 py-0.5 rounded text-[8px] orbitron font-bold text-yellow-400">Lv.${member.level}</div>
+                  </div>
+                  <div>
+                    <!-- แสดงสีชื่อที่แต่งมา -->
+                    <h4 class="font-bold text-sm flex items-center gap-1 ${customNameColor}">
+                      ${member.ign} 
+                    </h4>
+                    <p class="text-[10px] text-purple-400">ชื่อเล่น: ${member.nickname} | UID: ${member.uid}</p>
+                    <div class="flex gap-1.5 items-center mt-1">
+                      ${roleTag}
+                      <span class="text-[9px] text-yellow-400 font-bold orbitron">${customTitle}</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="text-xs text-purple-200 bg-purple-950/40 p-2.5 rounded-lg border border-purple-500/10 my-3 leading-relaxed break-words">
+                  "${member.bio || 'ยังไม่มีประวัติส่วนตัว...'}"
+                </p>
+              </div>
+              
+              <div class="space-y-3">
+                <div class="flex gap-2 text-xs">
+                  ${member.facebook ? `<a href="${member.facebook}" target="_blank" class="flex-1 py-1 text-center bg-blue-600/30 border border-blue-500/50 rounded-lg hover:bg-blue-600/50 text-blue-300 transition"><i class="fa-brands fa-facebook"></i> FB</a>` : '<span class="flex-1 py-1 text-center bg-purple-950/20 border border-purple-500/10 rounded-lg text-purple-600 text-[10px]">ไม่มี FB</span>'}
+                  ${member.instagram ? `<a href="${member.instagram}" target="_blank" class="flex-1 py-1 text-center bg-pink-600/30 border border-pink-500/50 rounded-lg hover:bg-pink-600/50 text-pink-300 transition"><i class="fa-brands fa-instagram"></i> IG</a>` : '<span class="flex-1 py-1 text-center bg-purple-950/20 border border-purple-500/10 rounded-lg text-purple-600 text-[10px]">ไม่มี IG</span>'}
+                </div>
+                
+                ${isOperatorAdmin && member.role !== 'Leader' && member.uid.toString() !== localState.currentUser.uid.toString() ? `
+                  <div class="border-t border-purple-500/20 pt-2 flex flex-wrap gap-1.5 justify-end">
+                    ${isPending ? `<button onclick="handleAdminAction('${member.uid}', 'approve')" class="px-2 py-1 bg-green-600 hover:bg-green-500 text-[10px] rounded-md font-bold text-white transition"><i class="fa-solid fa-check"></i> อนุมัติ</button>` : ''}
+                    <button onclick="handleAdminAction('${member.uid}', 'kick')" class="px-2 py-1 bg-amber-600 hover:bg-amber-500 text-[10px] rounded-md font-bold text-white transition"><i class="fa-solid fa-user-minus"></i> เตะ</button>
+                    ${isBanned ? `<button onclick="handleAdminAction('${member.uid}', 'unban')" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-[10px] rounded-md font-bold text-white transition">ปลดแบน</button>` : `<button onclick="handleAdminAction('${member.uid}', 'ban')" class="px-2 py-1 bg-red-700 hover:bg-red-600 text-[10px] rounded-md font-bold text-white transition"><i class="fa-solid fa-ban"></i> แบน</button>`}
+                    
+                    ${localState.currentUser.role === 'Leader' ? `
+                      ${member.role === 'Advisor' ? `<button onclick="handleAdminAction('${member.uid}', 'demote')" class="px-2 py-1 bg-purple-900 hover:bg-purple-800 text-[10px] rounded-md font-bold text-white transition">ลดตำแหน่ง</button>` : `<button onclick="handleAdminAction('${member.uid}', 'promote')" class="px-2 py-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-[10px] rounded-md font-bold text-white transition"><i class="fa-solid fa-crown"></i> ที่ปรึกษา</button>`}
+                      <button onclick="promptEditLevel('${member.uid}')" class="px-2 py-1 bg-yellow-600 hover:bg-yellow-500 text-[10px] rounded-md font-bold text-white transition">แก้เวล</button>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      });
+    }
+
+    function handleAdminAction(targetUID, action) {
+      if (!localState.currentUser) return;
+      
+      Swal.fire({
+        title: 'ยืนยันการดำเนินการ?',
+        text: `คุณกำลังปรับสถานะระบบสมาชิกแคลนเป้าหมายครั้งนี้`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#8b5cf6',
+        cancelButtonColor: '#ef4444',
+        confirmButtonText: 'ตกลง ดำเนินการ',
+        cancelButtonText: 'ยกเลิก'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({ title: 'กำลังเขียนข้อมูลสำรองในคลัง...', didOpen: () => { Swal.showLoading(); } });
+          callBackend("updateMemberStatus", [localState.currentUser.uid, targetUID, action, {}], (res) => {
+            Swal.close();
+            if (res.success) {
+              Swal.fire({ icon: 'success', title: 'สำเร็จ', text: 'ดำเนินการปรับสถานะเรียบร้อยแล้ว', timer: 1500, showConfirmButton: false });
+              loadClanMembers();
+            } else {
+              Swal.fire({ icon: 'error', title: 'ไม่สามารถดำเนินการได้', text: 'เกิดข้อผิดพลาดในการเชื่อมต่อสคริปต์' });
+            }
+          });
+        }
+      });
+    }
+
+    function promptEditLevel(targetUID) {
+      Swal.fire({
+        title: 'ตั้งค่าเลเวลและ EXP ด้วยตนเอง (สำหรับหัวแคลนเท่านั้น)',
+        html: `
+          <div class="space-y-3">
+            <input type="number" id="swal-level" class="swal2-input w-4/5" placeholder="เลเวล (1-10)" min="1" max="10">
+            <input type="number" id="swal-exp" class="swal2-input w-4/5" placeholder="ค่า EXP สะสม (สูงสุด 100,000)">
+          </div>
+        `,
+        focusConfirm: false,
+        confirmButtonColor: '#8b5cf6',
+        preConfirm: () => {
+          return {
+            level: document.getElementById('swal-level').value,
+            exp: document.getElementById('swal-exp').value
+          }
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          const extra = result.value;
+          if (!extra.level || !extra.exp) {
+            Swal.fire({ icon: 'error', title: 'กรอกข้อมูลไม่ครบถ้วน' });
+            return;
+          }
+          Swal.fire({ title: 'กำลังปรับระดับเลเวล...', didOpen: () => { Swal.showLoading(); } });
+          callBackend("updateMemberStatus", [localState.currentUser.uid, targetUID, "set_level", extra], (res) => {
+            Swal.close();
+            if (res.success) {
+              Swal.fire({ icon: 'success', title: 'ปรับเวลให้สำเร็จ!', timer: 1500, showConfirmButton: false });
+              loadClanMembers();
+            }
+          });
+        }
+      });
+    }
+
+    // --- ส่วนงาน บริการฟีดโพสต์กระดานข่าว (Social Group Feed) ---
+    let activeFeedCategory = 'all';
+
+    function triggerPostImageUpload() {
+      document.getElementById('post-image-input').click();
+    }
+
+    function previewPostImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('post-image-preview-container').classList.remove('hidden');
+        document.getElementById('post-image-preview').src = e.target.result;
+        localState.tempPostImgBase64 = e.target.result;
+      }
+      reader.readAsDataURL(file);
+    }
+
+    function clearPostImage() {
+      document.getElementById('post-image-preview-container').classList.add('hidden');
+      document.getElementById('post-image-preview').src = '';
+      document.getElementById('post-image-input').value = '';
+      localState.tempPostImgBase64 = null;
+    }
+
+    function submitNewPost() {
+      if (!localState.currentUser) return;
+      const text = document.getElementById('post-text').value.trim();
+      const photo = localState.tempPostImgBase64 || null;
+      const isAnn = document.getElementById('post-is-announcement').checked;
+
+      if (!text && !photo) {
+        Swal.fire({ icon: 'warning', title: 'กรุณาใส่เนื้อหาหรือแนบรูปภาพก่อนโพสต์!' });
+        return;
+      }
+
+      Swal.fire({ title: 'กำลังส่งข้อมูล...', timer: 800, showConfirmButton: false });
+      const postType = isAnn ? "Announcement" : "General";
+
+      const newPost = {
+        postId: "P_" + Date.now(),
+        authorUid: localState.currentUser.uid,
+        authorName: localState.currentUser.ign,
+        content: text,
+        photo: photo || "",
+        type: postType,
+        likes: [],
+        timestamp: new Date().toLocaleString('th-TH')
+      };
+
+      localState.posts.push(newPost);
+      try {
+        localStorage.setItem('kt_titan_posts', JSON.stringify(localState.posts));
+      } catch (err) {
+        console.warn("ไม่สามารถเขียนเซฟลงความจำบราวเซอร์ได้", err);
+      }
+
+      if (isGAS) {
+        callBackend("addPost", [localState.currentUser.uid, text, photo, postType]);
+      }
+
+      setTimeout(() => {
+        document.getElementById('post-text').value = '';
+        document.getElementById('post-is-announcement').checked = false;
+        clearPostImage();
+        loadSocialFeed();
+      }, 800);
+    }
+
+    function filterFeed(category) {
+      activeFeedCategory = category;
+      const btnAll = document.getElementById('feed-tab-all');
+      const btnAnn = document.getElementById('feed-tab-ann');
+
+      if (category === 'all') {
+        btnAll.className = "flex-1 py-2 font-bold text-sm text-center border-b-2 border-purple-500 text-purple-300";
+        btnAnn.className = "flex-1 py-2 font-bold text-sm text-center border-b-2 border-transparent text-purple-500 hover:text-purple-300";
+      } else {
+        btnAnn.className = "flex-1 py-2 font-bold text-sm text-center border-b-2 border-purple-500 text-purple-300";
+        btnAll.className = "flex-1 py-2 font-bold text-sm text-center border-b-2 border-transparent text-purple-500 hover:text-purple-300";
+      }
+      loadSocialFeed();
+    }
+
+    function loadSocialFeed() {
+      const container = document.getElementById('posts-feed-container');
+      container.innerHTML = '';
+
+      const sortedPosts = [...localState.posts].reverse();
+
+      const filtered = sortedPosts.filter(post => {
+        if (activeFeedCategory === 'announcement') return post.type === 'Announcement';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-purple-500 text-sm">ยังไม่มีโพสต์ข่าวสารในหมวดหมู่นี้...</div>`;
+        return;
+      }
+
+      filtered.forEach(post => {
+        const hasLiked = post.likes.includes(localState.currentUser.uid);
+        const feedCard = document.createElement('div');
+        feedCard.className = `cyber-glass rounded-xl p-4 space-y-3 ${post.type === 'Announcement' ? 'border-yellow-500/40 bg-yellow-950/5' : ''}`;
+        
+        feedCard.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-full overflow-hidden bg-purple-950 flex items-center justify-center border border-purple-500/30">
+                <i class="fa-solid fa-user text-purple-300 text-xs"></i>
+              </span>
+              <div>
+                <h4 class="font-bold text-xs text-purple-200 flex items-center gap-1">
+                  ${post.authorName}
+                  ${post.type === 'Announcement' ? '<span class="bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 px-1.5 py-0.2 rounded-md text-[8px] font-bold">ประกาศสำคัญ</span>' : ''}
+                </h4>
+                <p class="text-[9px] text-purple-500">${post.timestamp}</p>
+              </div>
+            </div>
+          </div>
+          
+          <p class="text-xs text-purple-200 leading-relaxed">${post.content}</p>
+
+          ${post.photo ? `
+            <div class="rounded-lg overflow-hidden border border-purple-500/10 cursor-pointer max-h-60" onclick="viewLargeImage('${post.photo}')">
+              <img src="${post.photo}" class="w-full h-full object-cover">
+            </div>
+          ` : ''}
+
+          <div class="border-t border-purple-500/10 pt-2 flex items-center justify-between">
+            <button onclick="likePost('${post.postId}')" class="flex items-center gap-1.5 text-xs ${hasLiked ? 'text-pink-400 font-bold' : 'text-purple-400 hover:text-purple-300'}">
+              <i class="${hasLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ถูกใจ (${post.likes.length})
+            </button>
+          </div>
+        `;
+        container.appendChild(feedCard);
+      });
+    }
+
+    function likePost(postId) {
+      if (!localState.currentUser) return;
+      const post = localState.posts.find(p => p.postId === postId);
+      if (post) {
+        const uid = localState.currentUser.uid;
+        const idx = post.likes.indexOf(uid);
+        if (idx > -1) {
+          post.likes.splice(idx, 1);
+        } else {
+          post.likes.push(uid);
+        }
+        
+        try {
+          localStorage.setItem('kt_titan_posts', JSON.stringify(localState.posts));
+        } catch(e){}
+        loadSocialFeed();
+
+        if (isGAS) {
+          callBackend("toggleLikePost", [uid, postId]);
+        }
+      }
+    }
+
+    // --- ส่วนงาน ระบบแชทแคลนอัจฉริยะ (Smart Chat Hub) ---
+    function switchChatChannel(type, targetUID) {
+      localState.currentChatChannel = type;
+      localState.currentPrivateTarget = targetUID;
+
+      const btnGroup = document.getElementById('chan-group');
+      if (type === 'Group') {
+        btnGroup.className = "w-full text-left p-3 rounded-xl transition bg-purple-500/20 text-purple-300 border border-purple-500/50 flex items-center justify-between";
+        document.getElementById('chat-target-title').innerHTML = `แชทกลุมหลักแคลน`;
+      } else {
+        btnGroup.className = "w-full text-left p-3 rounded-xl transition bg-purple-950/20 text-purple-500 hover:bg-purple-950/40 hover:text-purple-400 border border-transparent flex items-center justify-between";
+        const targetMember = localState.members.find(m => m.uid === targetUID);
+        document.getElementById('chat-target-title').innerHTML = `คุยส่วนตัว: ${targetMember ? targetMember.nickname : 'ที่ปรึกษา'}`;
+      }
+
+      document.querySelectorAll('.p-chat-btn').forEach(btn => {
+        btn.classList.remove('bg-purple-500/20', 'text-purple-300', 'border-purple-500/50');
+      });
+      if (type === 'Private') {
+        const activePrivBtn = document.getElementById('p-chat-' + targetUID);
+        if (activePrivBtn) {
+          activePrivBtn.className = "p-chat-btn w-full text-left p-2 rounded-lg transition bg-purple-500/20 text-purple-300 border border-purple-500/50 flex items-center justify-between text-xs";
+        }
+      }
+
+      refreshChatData();
+    }
+
+    function loadChatSession() {
+      const isPrivileged = localState.currentUser.role === 'Leader' || localState.currentUser.role === 'Advisor';
+      const container = document.getElementById('private-chats-container');
+      container.innerHTML = '';
+
+      callBackend("getMembers", [], (members) => {
+        localState.members = members;
+
+        members.forEach(member => {
+          if (!isPrivileged && member.role !== 'Leader' && member.role !== 'Advisor') return;
+          if (member.uid === localState.currentUser.uid) return;
+          if (member.status !== 'Approved') return;
+
+          const chatBtn = document.createElement('button');
+          chatBtn.id = 'p-chat-' + member.uid;
+          chatBtn.onclick = () => switchChatChannel('Private', member.uid);
+          chatBtn.className = "p-chat-btn w-full text-left p-2 rounded-lg transition bg-purple-950/20 text-purple-500 hover:bg-purple-950/40 hover:text-purple-400 border border-transparent flex items-center justify-between text-xs";
+          chatBtn.innerHTML = `
+            <span><i class="fa-solid fa-headset"></i> ${member.nickname} (${member.role === 'Leader' ? 'หัวแคลน' : 'ที่ปรึกษา'})</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+          `;
+          container.appendChild(chatBtn);
+        });
+        
+        refreshChatData();
+      });
+    }
+
+    function refreshChatData() {
+      if (!localState.currentUser) return;
+      const container = document.getElementById('chat-messages-container');
+      container.innerHTML = '';
+
+      const filtered = localState.chatMessages.filter(msg => {
+        if (localState.currentChatChannel === 'Group') {
+          return msg.type === 'Group';
+        } else {
+          const target = localState.currentPrivateTarget;
+          const self = localState.currentUser.uid;
+          return msg.type === 'Private' && 
+                 ((msg.senderUid.toString() === self.toString() && msg.recipientUid.toString() === target.toString()) ||
+                  (msg.senderUid.toString() === target.toString() && msg.recipientUid.toString() === self.toString()));
+        }
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-purple-600 text-xs">ยังไม่มีประวัติการส่งแชท...</div>`;
+        return;
+      }
+
+      filtered.forEach(msg => {
+        const isMe = msg.senderUid.toString() === localState.currentUser.uid.toString();
+        const msgBubble = document.createElement('div');
+        msgBubble.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
+        
+        let bubbleStyle = isMe 
+          ? 'bg-purple-600/40 border border-purple-500/40 rounded-t-xl rounded-bl-xl text-purple-100' 
+          : 'bg-purple-950/80 border border-purple-500/20 rounded-t-xl rounded-br-xl text-purple-200';
+
+        let senderRoleTag = '';
+        if (msg.role === 'Leader') senderRoleTag = '👑 ';
+        else if (msg.role === 'Advisor') senderRoleTag = '🛡️ ';
+
+        msgBubble.innerHTML = `
+          <span class="text-[9px] text-purple-400 px-1 mb-0.5">${senderRoleTag}${msg.senderName} (${msg.timestamp})</span>
+          <div class="px-3 py-2 text-xs max-w-[80%] ${bubbleStyle} break-words">
+            ${msg.text}
+          </div>
+        `;
+        container.appendChild(msgBubble);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function handleChatEnter(e) {
+      if (e.key === 'Enter') {
+        sendNewChatMessage();
+      }
+    }
+
+    const bannedWords = ["ควย", "เหี้ย", "ประยุทธ์", "เย็ด", "สัส", "ควาย", "fuck", "bitch", "มึง", "กู", "แสร้ง"];
+
+    function sendNewChatMessage() {
+      if (!localState.currentUser) return;
+      if (localState.isMuted) {
+        Swal.fire({ icon: 'error', title: 'คุณถูกแบนแชทชั่วคราว!', text: 'เนื่องจากพิมพ์คำไม่สุภาพถี่เกินไป กรุณารอ 5 วินาทีเพื่อทำรายการใหม่', timer: 3000, showConfirmButton: false });
+        return;
+      }
+
+      const input = document.getElementById('chat-input');
+      let rawText = input.value.trim();
+      if (!rawText) return;
+
+      let hasBadWord = false;
+      bannedWords.forEach(word => {
+        if (rawText.toLowerCase().includes(word)) {
+          hasBadWord = true;
+          const censor = "*".repeat(word.length);
+          const regex = new RegExp(word, 'gi');
+          rawText = rawText.replace(regex, censor);
+        }
+      });
+
+      if (hasBadWord) {
+        localState.muteCount += 1;
+        if (localState.muteCount >= 2) {
+          localState.isMuted = true;
+          localState.muteCount = 0;
+          input.disabled = true;
+          input.placeholder = "ระบบทำการระงับส่งข้อความชั่วคราว (แบน 5 วินาที)...";
+          
+          setTimeout(() => {
+            localState.isMuted = false;
+            input.disabled = false;
+            input.placeholder = "พิมพ์ข้อความที่นี่...";
+            Swal.fire({ icon: 'success', title: 'ปลดล็อกแบนแชทแล้ว!', text: 'โปรดใช้วาจาสุภาพในการร่วมสนทนากลุ่มแคลน', timer: 1500, showConfirmButton: false });
+          }, 5000);
+        }
+      }
+
+      const newMsg = {
+        msgId: "M_" + Date.now(),
+        senderUid: localState.currentUser.uid,
+        senderName: localState.currentUser.nickname,
+        role: localState.currentUser.role,
+        text: rawText,
+        timestamp: new Date().toLocaleTimeString('th-TH'),
+        type: localState.currentChatChannel,
+        recipientUid: localState.currentPrivateTarget || ""
+      };
+
+      localState.chatMessages.push(newMsg);
+      try {
+        localStorage.setItem('kt_titan_chats', JSON.stringify(localState.chatMessages));
+      } catch (err) {
+        console.warn("ไม่สามารถเขียนเซฟลงบราวเซอร์ชั่วคราวได้", err);
+      }
+
+      input.value = '';
+
+      if (isGAS) {
+        callBackend("sendChatMessage", [
+          localState.currentUser.uid,
+          rawText,
+          localState.currentChatChannel,
+          localState.currentPrivateTarget
+        ]);
+      }
+
+      refreshChatData();
+    }
+
+    // --- ส่วนงาน เกมอาร์เคดเก็บแต้ม (Gaming Area Backend System) ---
+    
+    // โหลดคะแนนและสถิติโปรไฟล์
+    function updateMyProfileStatsInGame() {
+      if (!localState.currentUser) return;
+      const lvl = localState.currentUser.level || 1;
+      const exp = localState.currentUser.exp || 0;
+      
+      const badge = document.getElementById('player-profile-badge');
+      const title = document.getElementById('player-profile-title');
+      const expText = document.getElementById('player-profile-exp-text');
+      const expBar = document.getElementById('player-profile-exp-bar');
+
+      badge.textContent = `Lv.${lvl}`;
+      badge.className = `orbitron text-3xl font-extrabold mt-1 ${levelSettings[lvl].color}`;
+      title.textContent = levelSettings[lvl].name;
+      
+      const nextNeeded = lvl * 10000;
+      expText.textContent = `${exp.toLocaleString()} / ${nextNeeded.toLocaleString()}`;
+      
+      const pct = Math.min(100, (exp / nextNeeded) * 100);
+      expBar.style.width = pct + '%';
+    }
+
+    // วาดแสดงตารางจัดอันดับประจำวัน (ดึงจากผู้ใช้งานจริงในแคลนที่สมัครแล้วผ่านอนุมัติเท่านั้น)
+    function drawLeaderboard() {
+      const container = document.getElementById('game-leaderboard');
+      container.innerHTML = '';
+      
+      const players = localState.members.filter(m => m.status === 'Approved');
+      players.sort((a, b) => b.exp - a.exp);
+
+      players.slice(0, 10).forEach((pl, idx) => {
+        const item = document.createElement('div');
+        item.className = "flex items-center justify-between text-[11px] bg-purple-950/40 p-1 rounded border border-purple-500/10 px-2";
+        
+        let medal = `#${idx + 1}`;
+        if (idx === 0) medal = "🥇";
+        else if (idx === 1) medal = "🥈";
+        else if (idx === 2) medal = "🥉";
+
+        item.innerHTML = `
+          <span class="font-bold flex items-center gap-1.5">
+            <span class="w-5 text-center text-yellow-400 font-bold">${medal}</span>
+            <span>${pl.nickname} (${pl.ign})</span>
+          </span>
+          <span class="orbitron text-purple-300 font-semibold">${pl.exp.toLocaleString()} EXP</span>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // --- เกมมินิ 1: เคาะระเบิดไททัน ---
+    let clickerTimerInterval;
+    let clickerGameActive = false;
+    let clickerScore = 0;
+    let clickerTimeRemaining = 15;
+
+    function startClickerGame() {
+      if (!localState.currentUser) return;
+      clickerScore = 0;
+      clickerTimeRemaining = 15;
+      clickerGameActive = true;
+      document.getElementById('clicker-score').textContent = clickerScore;
+      document.getElementById('clicker-timer').textContent = clickerTimeRemaining;
+
+      document.getElementById('clicker-start-screen').classList.add('hidden');
+      document.getElementById('clicker-arena').classList.remove('hidden');
+
+      clickerTimerInterval = setInterval(() => {
+        clickerTimeRemaining--;
+        document.getElementById('clicker-timer').textContent = clickerTimeRemaining;
+
+        if (clickerTimeRemaining <= 0) {
+          endClickerGame();
+        }
+      }, 1000);
+    }
+
+    function registerClick() {
+      if (!clickerGameActive) return;
+      clickerScore++;
+      document.getElementById('clicker-score').textContent = clickerScore;
+    }
+
+    function endClickerGame() {
+      clickerGameActive = false;
+      clearInterval(clickerTimerInterval);
+      
+      const earned = Math.min(1200, clickerScore * 25);
+
+      Swal.fire({
+        icon: 'success',
+        title: 'หมดเวลา!',
+        text: `คุณสะสมแกนพลังไททันได้ทั้งหมด ${clickerScore} ครั้ง รับทันที +${earned} EXP เข้าบัญชี!`,
+        confirmButtonColor: '#8b5cf6'
+      });
+
+      callBackend("saveGameScore", [localState.currentUser.uid, earned], (res) => {
+        if (res && res.success) {
+          localState.currentUser.level = res.level;
+          localState.currentUser.exp = res.exp;
+
+          const self = localState.members.find(m => m.uid.toString() === localState.currentUser.uid.toString());
+          if (self) {
+            self.level = res.level;
+            self.exp = res.exp;
+          }
+
+          try {
+            const savedSession = localStorage.getItem('kt_titan_session');
+            if (savedSession) {
+              const session = JSON.parse(savedSession);
+              localStorage.setItem('kt_titan_session', JSON.stringify({ uid: session.uid, password: session.password }));
+            }
+          } catch(e){}
+
+          updateMyProfileStatsInGame();
+          loadClanMembers();
+          drawLeaderboard();
+        }
+      });
+
+      document.getElementById('clicker-start-screen').classList.remove('hidden');
+      document.getElementById('clicker-arena').classList.add('hidden');
+    }
+
+    // --- เกมมินิ 2: ยานรบหลบอุกกาบาตดาวตก ---
+    let canvas, ctx;
+    let meteorGameActive = false;
+    let meteorInterval;
+    let meteorScore = 0;
+    let playerX = 135;
+    const playerWidth = 30;
+    const playerHeight = 20;
+    let meteors = [];
+
+    function startMeteorGame() {
+      if (!localState.currentUser) return;
+      canvas = document.getElementById('game-canvas');
+      ctx = canvas.getContext('2d');
+      
+      document.getElementById('meteor-start-screen').classList.add('hidden');
+      canvas.classList.remove('hidden');
+      document.getElementById('meteor-controls').classList.remove('hidden');
+
+      meteorScore = 0;
+      playerX = 135;
+      meteors = [];
+      meteorGameActive = true;
+
+      window.addEventListener('keydown', handleMeteorKeyboard);
+      meteorInterval = setInterval(updateMeteorGameLoop, 1000 / 30); // 30 FPS
+    }
+
+    function handleMeteorKeyboard(e) {
+      if (!meteorGameActive) return;
+      if (e.key === 'ArrowLeft') movePlayerLeft();
+      if (e.key === 'ArrowRight') movePlayerRight();
+    }
+
+    function movePlayerLeft() {
+      playerX = Math.max(0, playerX - 15);
+    }
+
+    function movePlayerRight() {
+      playerX = Math.min(300 - playerWidth, playerX + 15);
+    }
+
+    function updateMeteorGameLoop() {
+      ctx.clearRect(0, 0, 300, 220);
+
+      ctx.fillStyle = '#c084fc';
+      ctx.beginPath();
+      ctx.moveTo(playerX + playerWidth / 2, 200);
+      ctx.lineTo(playerX, 200 + playerHeight);
+      ctx.lineTo(playerX + playerWidth, 200 + playerHeight);
+      ctx.closePath();
+      ctx.fill();
+
+      if (Math.random() < 0.08) {
+        meteors.push({
+          x: Math.random() * (300 - 15),
+          y: 0,
+          speed: Math.random() * 4 + 3,
+          size: Math.random() * 10 + 8
+        });
+      }
+
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.y += m.speed;
+
+        ctx.fillStyle = '#f87171';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (m.y + m.size >= 200 && m.x + m.size >= playerX && m.x - m.size <= playerX + playerWidth) {
+          endMeteorGame();
+          return;
+        }
+
+        if (m.y > 220) {
+          meteors.splice(i, 1);
+          meteorScore++;
+        }
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '12px Orbitron';
+      ctx.fillText(`SCORE: ${meteorScore}`, 10, 20);
+    }
+
+    function endMeteorGame() {
+      meteorGameActive = false;
+      clearInterval(meteorInterval);
+      window.removeEventListener('keydown', handleMeteorKeyboard);
+
+      const earned = Math.min(2000, meteorScore * 40);
+
+      Swal.fire({
+        icon: 'error',
+        title: 'ยานรบระเบิด!',
+        text: `คุณสูญเสียการขับเคลื่อนแต่พาตัวรอดหลบอุกกาบาตได้ ${meteorScore} ลูก รับรางวัล +${earned} EXP!`,
+        confirmButtonColor: '#ef4444'
+      });
+
+      callBackend("saveGameScore", [localState.currentUser.uid, earned], (res) => {
+        if (res && res.success) {
+          localState.currentUser.level = res.level;
+          localState.currentUser.exp = res.exp;
+
+          const self = localState.members.find(m => m.uid.toString() === localState.currentUser.uid.toString());
+          if (self) {
+            self.level = res.level;
+            self.exp = res.exp;
+          }
+
+          updateMyProfileStatsInGame();
+          loadClanMembers();
+          drawLeaderboard();
+        }
+      });
+
+      document.getElementById('meteor-start-screen').classList.remove('hidden');
+      canvas.classList.add('hidden');
+      document.getElementById('meteor-controls').classList.add('hidden');
+    }
+
+    // รันเริ่มกิจกรรมเมื่อเปิดใช้งาน
+    window.onload = function() {
+      generateBackgroundParticles();
+      
+      try {
+        const savedSession = localStorage.getItem('kt_titan_session');
+        if (savedSession) {
+          const session = JSON.parse(savedSession);
+          if (session && session.uid && session.password) {
+            callBackend("loginMember", [session.uid, session.password], (res) => {
+              if (res.success) {
+                localState.currentUser = res.user;
+                checkUserSession();
+                switchTab('dashboard');
+              } else {
+                localStorage.removeItem('kt_titan_session');
+                checkUserSession();
+              }
+            });
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn("ไม่สามารถอ่านข้อมูลเซสชันจาก localStorage บนเบราว์เซอร์นี้ได้", err);
+      }
+
+      checkUserSession();
+    }
+  </script>
+</body>
+</html>
